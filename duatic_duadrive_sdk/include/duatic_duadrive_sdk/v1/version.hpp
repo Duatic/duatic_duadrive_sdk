@@ -53,7 +53,8 @@ struct Version
       const auto [end, ec] = std::from_chars(p, str.data() + str.size(), part);
       if (ec != std::errc{})
         throw std::invalid_argument("Version: invalid version string");
-      p = (*end == '.') ? end + 1 : end;
+      const bool has_more = end != str.data() + str.size();
+      p = (has_more && *end == '.') ? end + 1 : end;
     }
 
     major = static_cast<uint8_t>(parts[0]);

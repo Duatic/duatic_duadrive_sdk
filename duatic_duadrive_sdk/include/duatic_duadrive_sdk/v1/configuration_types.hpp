@@ -66,6 +66,7 @@ struct FirmwareCapabilities
   uint32_t timing_measurements : 1;
   uint32_t fieldweakening : 1;
 };
+static_assert(sizeof(FirmwareCapabilities) == sizeof(uint32_t));
 
 union FirmwareCapabilitiesUnion
 {

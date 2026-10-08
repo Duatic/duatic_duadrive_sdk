@@ -331,7 +331,7 @@ inline Reading reading_from_pdo<TxPdoA>(const TxPdoA& pdo, const TimeStamp& rece
   using namespace pdo_conversion_factors;  // NOLINT(build/namespaces)
 
   reading.system_temperature = pdo.measured_temperature * temperature_scaling_inv + temperature_offset;
-  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_velocity_scaling_inv;
+  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_voltage_scaling_inv;
   reading.motor_position = pdo.measured_motor_position * motor_position_scaling_inv;
   reading.joint_position = pdo.measured_joint_position * joint_position_scaling_inv;
   reading.motor_velocity = pdo.measured_motor_velocity * motor_velocity_scaling_inv;
@@ -355,7 +355,7 @@ inline Reading reading_from_pdo<TxPdoB>(const TxPdoB& pdo, const TimeStamp& rece
   using namespace pdo_conversion_factors;  // NOLINT(build/namespaces)
 
   reading.system_temperature = pdo.measured_temperature * temperature_scaling_inv + temperature_offset;
-  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_velocity_scaling_inv;
+  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_voltage_scaling_inv;
   reading.motor_position = pdo.measured_motor_position * motor_position_scaling_inv;
   reading.joint_position = pdo.measured_joint_position * joint_position_scaling_inv;
   reading.motor_velocity = pdo.measured_motor_velocity * motor_velocity_scaling_inv;
@@ -381,7 +381,7 @@ inline Reading reading_from_pdo<TxPdoC>(const TxPdoC& pdo, const TimeStamp& rece
   using namespace pdo_conversion_factors;  // NOLINT(build/namespaces)
 
   reading.system_temperature = pdo.measured_temperature * temperature_scaling_inv + temperature_offset;
-  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_velocity_scaling_inv;
+  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_voltage_scaling_inv;
   reading.motor_position = pdo.measured_motor_position * motor_position_scaling_inv;
   reading.joint_position = pdo.measured_joint_position * joint_position_scaling_inv;
   reading.motor_velocity = pdo.measured_motor_velocity * motor_velocity_scaling_inv;
@@ -431,7 +431,7 @@ inline Reading reading_from_pdo<TxPdoE>(const TxPdoE& pdo, const TimeStamp& rece
   using namespace pdo_conversion_factors;  // NOLINT(build/namespaces)
 
   reading.system_temperature = pdo.measured_temperature * temperature_scaling_inv + temperature_offset;
-  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_velocity_scaling_inv;
+  reading.dc_bus_voltage = pdo.measured_motor_voltage * motor_voltage_scaling_inv;
   reading.motor_position = pdo.measured_motor_position * motor_position_scaling_inv;
   reading.joint_position = pdo.measured_joint_position * joint_position_scaling_inv;
   reading.motor_velocity = pdo.measured_motor_velocity * motor_velocity_scaling_inv;

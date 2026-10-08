@@ -130,7 +130,7 @@ public:
   }
   auto get_desired_motor_velocity() const
   {
-    return command_parameter_2;
+    return command_parameter_2 * pdo_conversion_factors::motor_velocity_scaling_inv;
   }
 };
 
@@ -148,7 +148,7 @@ public:
   }
   auto get_desired_joint_velocity() const
   {
-    return command_parameter_2;
+    return command_parameter_2 * pdo_conversion_factors::joint_velocity_scaling_inv;
   }
 };
 
@@ -162,7 +162,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
+    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
   auto get_desired_joint_position() const
   {
@@ -182,7 +182,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
+    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
   auto get_desired_joint_position() const
   {
@@ -212,7 +212,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
+    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
   auto get_desired_joint_position() const
   {
@@ -225,7 +225,7 @@ public:
   }
   auto get_desired_joint_velocity() const
   {
-    return command_parameter_2;
+    return command_parameter_2 * pdo_conversion_factors::joint_velocity_scaling_inv;
   }
 };
 
@@ -244,7 +244,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
+    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
   auto get_desired_joint_position() const
   {
@@ -257,7 +257,7 @@ public:
   }
   auto get_desired_joint_velocity() const
   {
-    return command_parameter_2;
+    return command_parameter_2 * pdo_conversion_factors::joint_velocity_scaling_inv;
   }
 
   void set_desired_joint_torque(const float desired_joint_torque)
@@ -287,7 +287,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
+    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
   auto get_desired_joint_position() const
   {
@@ -300,7 +300,7 @@ public:
   }
   auto get_desired_joint_velocity() const
   {
-    return command_parameter_2;
+    return command_parameter_2 * pdo_conversion_factors::joint_velocity_scaling_inv;
   }
 
   void set_desired_joint_torque(const float desired_joint_torque)
@@ -335,7 +335,7 @@ public:
 
   void set_desired_motor_position(const double desired_motor_position)
   {
-    command_parameter_4 = static_cast<float>(desired_motor_position * pdo_conversion_factors::motor_position_scaling);
+    command_parameter_4 = desired_motor_position * pdo_conversion_factors::motor_position_scaling;
   }
   auto get_desired_motor_position() const
   {

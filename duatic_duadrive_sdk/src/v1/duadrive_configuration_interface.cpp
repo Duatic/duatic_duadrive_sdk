@@ -163,7 +163,7 @@ FirmwareInfo DuaDriveConfigurationInterface::read_firmware_build_info()
   info.build_date = build_date.value();
   info.git_tag = git_tag.value();
   info.git_hash = git_hash.value();
-  info.capabilities = info.capabilities = std::bit_cast<FirmwareCapabilities>(capabilities_raw);
+  info.capabilities = std::bit_cast<FirmwareCapabilities>(capabilities_raw);
   return info;
 }
 SetupInfo DuaDriveConfigurationInterface::read_firmware_setup_info()
@@ -263,7 +263,13 @@ void DuaDriveConfigurationInterface::write_maximum_motor_velocity(const double m
 // direction - determine positive / negative turning diretion
 Direction DuaDriveConfigurationInterface::read_direction()
 {
-  return ethercat_device_->sdo_read<int16_t>(od::ControlDirectionId, 0).value() > 0 ? Direction::CW : Direction::CCW;
+  const int16_t raw = ethercat_device_->sdo_read<int16_t>(od::ControlDirectionId, 0).value();
+  if (raw > 0) {
+    return Direction::CW;
+  } else if (raw < 0) {
+    return Direction::CCW;
+  }
+  return Direction::NA;
 }
 void DuaDriveConfigurationInterface::write_direction(const Direction direction)
 {
@@ -316,12 +322,12 @@ JointLimits DuaDriveConfigurationInterface::read_hard_position_limits()
 void DuaDriveConfigurationInterface::write_hard_position_limits(const JointLimits& limits)
 {
   if (!ethercat_device_->sdo_write<double>(limits.lower, od::Dsp402HardJointPositionLimitId,
-                                           od::Dsp402SoftJointPositionLimitSidMin)) {
-    throw DuaDriveAccessError("Cannot write 'soft position limit - lower' - sdo write failed");
+                                           od::Dsp402HardJointPositionLimitSidMin)) {
+    throw DuaDriveAccessError("Cannot write 'hard position limit - lower' - sdo write failed");
   }
   if (!ethercat_device_->sdo_write<double>(limits.upper, od::Dsp402HardJointPositionLimitId,
-                                           od::Dsp402SoftJointPositionLimitSidMax)) {
-    throw DuaDriveAccessError("Cannot write 'soft position limit - upper' - sdo write failed");
+                                           od::Dsp402HardJointPositionLimitSidMax)) {
+    throw DuaDriveAccessError("Cannot write 'hard position limit - upper' - sdo write failed");
   }
 }
 
