@@ -33,22 +33,6 @@
 namespace duatic::duadrive_sdk::v1
 {
 
-/**
- * This is what we directly can put into the rx pdo
- */
-struct RawCommand
-{
-  uint16_t mode_of_operation = 0;
-  float desired_motor_current = 0;
-  float desired_velocity = 0;
-  float desired_joint_torque = 0.0;
-  double desired_position = 0.0;
-  float control_parameter_a = 0.0;
-  float control_parameter_b = 0.0;
-  float control_parameter_c = 0.0;
-  float control_parameter_d = 0.0;
-};
-
 class DuaDrive;
 class Command
 {
@@ -99,7 +83,7 @@ public:
 
   void set_desired_joint_torque(const float desired_torque)
   {
-    command_parameter_3 = desired_torque * pdo_conversion_factors::joint_torque_scaling;
+    command_parameter_3 = static_cast<float>(desired_torque * pdo_conversion_factors::joint_torque_scaling);
   }
   auto get_desired_joint_torque() const
   {
@@ -119,9 +103,9 @@ public:
 
   void set_desired_q_current(const float desired_current)
   {
-    command_parameter_1 = desired_current * pdo_conversion_factors::motor_current_scaling;
+    command_parameter_1 = static_cast<float>(desired_current * pdo_conversion_factors::motor_current_scaling);
   }
-  void set_desired_d_current(const float desired_current)
+  void set_desired_d_current([[maybe_unused]] const float desired_current)
   {
     // TODO(firesurfer) currently not implemented in firmware
   }
@@ -142,7 +126,7 @@ public:
 
   void set_desired_motor_velocity(const float desired_motor_velocity)
   {
-    command_parameter_2 = desired_motor_velocity * pdo_conversion_factors::motor_velocity_scaling;
+    command_parameter_2 = static_cast<float>(desired_motor_velocity * pdo_conversion_factors::motor_velocity_scaling);
   }
   auto get_desired_motor_velocity() const
   {
@@ -160,7 +144,7 @@ public:
 
   void set_desired_joint_velocity(const float desired_joint_velocity)
   {
-    command_parameter_2 = desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling;
+    command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
   auto get_desired_joint_velocity() const
   {
@@ -178,7 +162,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
+    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
   }
   auto get_desired_joint_position() const
   {
@@ -189,8 +173,7 @@ public:
 class JointPositionTorqueCommand : public Command
 {
 public:
-  explicit JointPositionTorqueCommand(const double desired_joint_position = 0.0,
-                                      const double desired_joint_torque = 0.0)
+  explicit JointPositionTorqueCommand(const double desired_joint_position = 0.0, const float desired_joint_torque = 0.0)
     : Command(ControlMode::JointPositionTorque)
   {
     set_desired_joint_position(desired_joint_position);
@@ -199,7 +182,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
+    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
   }
   auto get_desired_joint_position() const
   {
@@ -208,7 +191,7 @@ public:
 
   void set_desired_joint_torque(const float desired_joint_torque)
   {
-    command_parameter_3 = desired_joint_torque * pdo_conversion_factors::joint_torque_scaling;
+    command_parameter_3 = static_cast<float>(desired_joint_torque * pdo_conversion_factors::joint_torque_scaling);
   }
   auto get_desired_joint_torque() const
   {
@@ -229,7 +212,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
+    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
   }
   auto get_desired_joint_position() const
   {
@@ -238,7 +221,7 @@ public:
 
   void set_desired_joint_velocity(const float desired_joint_velocity)
   {
-    command_parameter_2 = desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling;
+    command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
   auto get_desired_joint_velocity() const
   {
@@ -261,7 +244,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
+    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
   }
   auto get_desired_joint_position() const
   {
@@ -270,7 +253,7 @@ public:
 
   void set_desired_joint_velocity(const float desired_joint_velocity)
   {
-    command_parameter_2 = desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling;
+    command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
   auto get_desired_joint_velocity() const
   {
@@ -279,7 +262,7 @@ public:
 
   void set_desired_joint_torque(const float desired_joint_torque)
   {
-    command_parameter_3 = desired_joint_torque * pdo_conversion_factors::joint_torque_scaling;
+    command_parameter_3 = static_cast<float>(desired_joint_torque * pdo_conversion_factors::joint_torque_scaling);
   }
   auto get_desired_joint_torque() const
   {
@@ -304,7 +287,7 @@ public:
 
   void set_desired_joint_position(const double desired_joint_position)
   {
-    command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
+    command_parameter_4 = static_cast<float>(desired_joint_position * pdo_conversion_factors::joint_position_scaling);
   }
   auto get_desired_joint_position() const
   {
@@ -313,7 +296,7 @@ public:
 
   void set_desired_joint_velocity(const float desired_joint_velocity)
   {
-    command_parameter_2 = desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling;
+    command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
   auto get_desired_joint_velocity() const
   {
@@ -322,7 +305,7 @@ public:
 
   void set_desired_joint_torque(const float desired_joint_torque)
   {
-    command_parameter_3 = desired_joint_torque * pdo_conversion_factors::joint_torque_scaling;
+    command_parameter_3 = static_cast<float>(desired_joint_torque * pdo_conversion_factors::joint_torque_scaling);
   }
   auto get_desired_joint_torque() const
   {
@@ -352,7 +335,7 @@ public:
 
   void set_desired_motor_position(const double desired_motor_position)
   {
-    command_parameter_4 = desired_motor_position * pdo_conversion_factors::motor_position_scaling;
+    command_parameter_4 = static_cast<float>(desired_motor_position * pdo_conversion_factors::motor_position_scaling);
   }
   auto get_desired_motor_position() const
   {

@@ -22,6 +22,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <thread>
+
 #include "duatic_duadrive_sdk/v1/duadrive.hpp"
 #include "duatic_duadrive_sdk/v1/object_dictionary_static.hpp"
 #include "duatic_duadrive_sdk/exceptions.hpp"

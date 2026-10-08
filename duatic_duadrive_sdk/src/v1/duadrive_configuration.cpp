@@ -32,15 +32,13 @@
 namespace duatic::duadrive_sdk::v1
 {
 
-namespace
-{
 /**
  * @brief Compares the currently-held alternative of two FilterParameters/MotorJointFilterParameters
  * variants field-by-field. This is implementation detail for DuaDriveConfiguration::operator== -
  * the nested filter-parameter types intentionally have no comparison operators of their own.
  */
 template <typename Variant>
-bool filter_parameters_equal(const Variant& a, const Variant& b)
+static bool filter_parameters_equal(const Variant& a, const Variant& b)
 {
   if (a.index() != b.index()) {
     return false;
@@ -65,7 +63,6 @@ bool filter_parameters_equal(const Variant& a, const Variant& b)
       },
       a);
 }
-}  // namespace
 
 bool DuaDriveConfiguration::operator==(const DuaDriveConfiguration& other) const
 {

@@ -285,7 +285,7 @@ struct TxPdoMapping<TxPdoType::E>
 
 namespace pdo_conversion_factors
 {
-inline constexpr double rpm_per_rads = 60.0 / (2.0 * M_PI);
+static constexpr double rpm_per_rads = 60.0 / (2.0 * M_PI);
 
 static constexpr double milli_scaling = 1000.0;
 static constexpr double kilo_scaling = 0.001;

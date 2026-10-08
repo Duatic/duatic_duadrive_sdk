@@ -29,6 +29,7 @@
 #include <string_view>
 #include <stdexcept>
 #include <charconv>
+#include <ostream>
 
 namespace duatic::duadrive_sdk::v1
 {

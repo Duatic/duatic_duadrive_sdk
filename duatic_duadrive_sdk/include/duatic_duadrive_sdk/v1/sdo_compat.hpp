@@ -27,6 +27,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <cstring>
 
 #include <duatic_message_logger/log.hpp>
 #include <duatic_ethercat_interface/ethercat_device.hpp>
@@ -36,8 +37,8 @@
  */
 namespace duatic::duadrive_sdk::v1::sdo_compat
 {
-std::optional<std::string> sdo_read_custom_string(ethercat_interface::EthercatDevice& device,
-                                                  const ethercat_interface::SDOIndex index)
+inline std::optional<std::string> sdo_read_custom_string(ethercat_interface::EthercatDevice& device,
+                                                         const ethercat_interface::SDOIndex index)
 {
   using namespace ethercat_interface;  // NOLINT(build/namespaces)
 
@@ -72,8 +73,8 @@ std::optional<std::string> sdo_read_custom_string(ethercat_interface::EthercatDe
   return result;
 }
 
-bool sdo_write_custom_string(ethercat_interface::EthercatDevice& device, const ethercat_interface::SDOIndex index,
-                             const std::string& value)
+inline bool sdo_write_custom_string(ethercat_interface::EthercatDevice& device,
+                                    const ethercat_interface::SDOIndex index, const std::string& value)
 {
   using namespace ethercat_interface;  // NOLINT(build/namespaces)
 

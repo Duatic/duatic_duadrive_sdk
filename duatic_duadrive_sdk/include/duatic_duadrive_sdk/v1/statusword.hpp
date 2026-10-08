@@ -26,8 +26,9 @@
 
 #include <string>
 #include <cstdint>
-#include "duatic_duadrive_sdk/v1/timestamp.hpp"
+#include <ostream>
 
+#include "duatic_duadrive_sdk/v1/timestamp.hpp"
 #include "duatic_duadrive_sdk/v1/control_mode.hpp"
 #include "duatic_duadrive_sdk/v1/statemachine.hpp"
 

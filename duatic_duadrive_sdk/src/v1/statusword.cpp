@@ -191,9 +191,8 @@ std::string to_string(const Statusword& sw)
 {
   std::ostringstream oss;
   oss << "Statusword(0x" << std::hex << std::setw(8) << std::setfill('0') << sw.get_raw() << std::dec << "):";
-  // Swap the static_casts for to_string(FSMState) / to_string(ControlMode) if the SDK provides them.
-  oss << " fsm_state=" << static_cast<int>(sw.get_fsm_state());
-  oss << " control_mode=" << static_cast<int>(sw.get_control_mode());
+  oss << " fsm_state=" << sw.get_fsm_state();
+  oss << " control_mode=" << sw.get_control_mode();
   oss << " warnings=[" << to_string(sw.get_warnings()) << "]";
   oss << " errors=[" << to_string(sw.get_errors()) << "]";
   oss << " fatals=[" << to_string(sw.get_fatals()) << "]";

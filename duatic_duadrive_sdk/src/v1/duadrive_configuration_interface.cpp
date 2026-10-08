@@ -22,6 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <bit>
 #include <type_traits>
 #include <variant>
 
@@ -151,7 +152,8 @@ FirmwareInfo DuaDriveConfigurationInterface::read_firmware_build_info()
   const auto build_date = ethercat_device_->sdo_read<std::string>(static_cast<uint16_t>(od::FirmwareBuildInfoId), 0x01);
   const auto git_tag = ethercat_device_->sdo_read<std::string>(static_cast<uint16_t>(od::FirmwareBuildInfoId), 0x02);
   const auto git_hash = ethercat_device_->sdo_read<std::string>(static_cast<uint16_t>(od::FirmwareBuildInfoId), 0x03);
-  auto capabilities_raw = ethercat_device_->sdo_read<uint32_t>(static_cast<uint16_t>(od::FirmwareCapabilities), 0x00);
+  auto capabilities_raw =
+      ethercat_device_->sdo_read<uint32_t>(static_cast<uint16_t>(od::FirmwareCapabilities), 0x00).value();
 
   if (!build_date || !git_tag || !git_hash || !capabilities_raw) {
     throw std::bad_optional_access();
@@ -161,7 +163,7 @@ FirmwareInfo DuaDriveConfigurationInterface::read_firmware_build_info()
   info.build_date = build_date.value();
   info.git_tag = git_tag.value();
   info.git_hash = git_hash.value();
-  info.capabilities = *reinterpret_cast<FirmwareCapabilities*>(&capabilities_raw.value());
+  info.capabilities = info.capabilities = std::bit_cast<FirmwareCapabilities>(capabilities_raw);
   return info;
 }
 SetupInfo DuaDriveConfigurationInterface::read_firmware_setup_info()
@@ -194,6 +196,9 @@ BoardHardwareIdentification DuaDriveConfigurationInterface::read_hardware_idenfi
   if (!id_logic_board || !id_power_board || !id_connector_board) {
     throw std::bad_optional_access();
   }
+  info.id_connector_board = id_connector_board.value();
+  info.id_logic_board = id_logic_board.value();
+  info.id_power_board = id_power_board.value();
   return info;
 }
 
@@ -272,9 +277,9 @@ void DuaDriveConfigurationInterface::write_direction(const Direction direction)
 JointLimits DuaDriveConfigurationInterface::read_soft_position_limits()
 {
   const auto lower_limit =
-      ethercat_device_->sdo_read<double>(od::Dsp402SoftJointPositionLimitId, od::Dsp402HardJointPositionLimitSidMin);
+      ethercat_device_->sdo_read<double>(od::Dsp402SoftJointPositionLimitId, od::Dsp402SoftJointPositionLimitSidMin);
   const auto upper_limit =
-      ethercat_device_->sdo_read<double>(od::Dsp402SoftJointPositionLimitId, od::Dsp402HardJointPositionLimitSidMax);
+      ethercat_device_->sdo_read<double>(od::Dsp402SoftJointPositionLimitId, od::Dsp402SoftJointPositionLimitSidMax);
 
   if (!lower_limit || !upper_limit) {
     throw std::bad_optional_access();

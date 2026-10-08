@@ -26,6 +26,7 @@
 #include <chrono>
 #include <thread>
 #include <csignal>
+#include <atomic>
 #include <cxxopts.hpp>
 
 #include <duatic_ethercat_interface/ethercat_bus.hpp>
