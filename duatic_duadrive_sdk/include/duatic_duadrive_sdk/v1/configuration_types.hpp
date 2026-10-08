@@ -68,12 +68,6 @@ struct FirmwareCapabilities
 };
 static_assert(sizeof(FirmwareCapabilities) == sizeof(uint32_t));
 
-union FirmwareCapabilitiesUnion
-{
-  FirmwareCapabilities cap;
-  uint32_t raw;
-};
-
 /**
  * @brief Information about the currently programmed firmware
  */
