@@ -171,17 +171,17 @@ inline constexpr std::uint16_t DriveIdId = 0x7074;
 inline constexpr std::uint16_t GearboxRatioId = 0x7076;
 inline constexpr std::uint16_t FirmwareBuildInfoId = 0x7078;
 inline constexpr std::uint16_t DriveTypeId = 0x7077;
-inline constexpr std::uint16_t FirmwareCapabilities = 0x7079;
+inline constexpr std::uint16_t FirmwareCapabilitiesId = 0x7079;
 inline constexpr std::uint16_t DriveIdentificationInfoId = 0x707A;
 
 // Brake
-inline constexpr std::uint16_t BrakeCurrentState = 0x7605;
-inline constexpr std::uint16_t BrakeTargetState = 0x7606;
+inline constexpr std::uint16_t BrakeCurrentStateId = 0x7605;
+inline constexpr std::uint16_t BrakeTargetStateId = 0x7606;
 
 // Additional configuration
 inline constexpr std::uint16_t MaximumFreezeCurrentId = 0x7603;
 inline constexpr std::uint16_t CurrentIntegratorSaturationId = 0x7600;
-inline constexpr std::uint16_t JointTorqueIntegratorSaturation = 0x7601;
+inline constexpr std::uint16_t JointTorqueIntegratorSaturationId = 0x7601;
 
 // Fan
 inline constexpr std::uint16_t ControlFanId = 0x7106;

@@ -92,7 +92,7 @@ public:
   std::optional<double> joint_velocity_commanded{};
   // joint torque [rad/s]
   std::optional<double> joint_torque_commanded{};
-  // commanded h-bridge duty cycles [0-1]?
+  // commanded h-bridge duty cycles (range not verified against firmware docs)
   std::optional<Vector3> duty_cycles;
 };
 }  // namespace duatic::duadrive_sdk::v1

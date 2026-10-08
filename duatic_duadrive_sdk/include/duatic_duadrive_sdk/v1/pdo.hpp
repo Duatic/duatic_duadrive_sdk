@@ -300,7 +300,7 @@ static constexpr double motor_velocity_scaling = kilo_scaling * rpm_per_rads;  /
 
 static constexpr double joint_position_scaling = 1.0;               // rad
 static constexpr double joint_velocity_scaling = rpm_per_rads;      // rpm
-static constexpr double joint_acelleration_scaling = rpm_per_rads;  // rpm/s
+static constexpr double joint_acceleration_scaling = rpm_per_rads;  // rpm/s
 static constexpr double joint_torque_scaling = 1.0;                 // Nm
 
 static constexpr double time_scaling_inv = 1.0 / time_scaling;
@@ -312,7 +312,7 @@ static constexpr double motor_position_scaling_inv = 1.0 / motor_position_scalin
 static constexpr double motor_velocity_scaling_inv = 1.0 / motor_velocity_scaling;
 static constexpr double joint_position_scaling_inv = 1.0 / joint_position_scaling;
 static constexpr double joint_velocity_scaling_inv = 1.0 / joint_velocity_scaling;
-static constexpr double joint_acceleration_scaling_inv = 1.0 / joint_acelleration_scaling;
+static constexpr double joint_acceleration_scaling_inv = 1.0 / joint_acceleration_scaling;
 static constexpr double joint_torque_scaling_inv = 1.0 / joint_torque_scaling;
 
 static constexpr double temperature_offset = -55.0;

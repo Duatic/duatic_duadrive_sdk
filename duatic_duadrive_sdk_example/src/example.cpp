@@ -68,6 +68,12 @@ int main(int argc, char** argv)
 
   const int device_id = args["id"].as<int>();
   const bool print_diagnostics = args["diagnostics"].as<bool>();
+
+  if (device_id < 0) {
+    std::cout << "Please specify a device id via --id" << std::endl;
+    return -1;
+  }
+
   // Create instance of the ethercat bus and initialize it
   auto bus = std::make_shared<EthercatBus>(EthercatBus::Parameters{
       .interface = args["bus"].as<std::string>(),
@@ -77,7 +83,7 @@ int main(int argc, char** argv)
   const auto devices_found = bus->initialize();
   std::cout << "Found: " << devices_found << " on the bus" << std::endl;
 
-  if (devices_found < device_id) {
+  if (device_id >= devices_found) {
     std::cout << "Requested device with id: " << device_id << " not found on the bus" << std::endl;
     return -1;
   }

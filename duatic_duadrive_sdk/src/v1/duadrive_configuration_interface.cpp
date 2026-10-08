@@ -149,11 +149,10 @@ FirmwareInfo DuaDriveConfigurationInterface::read_firmware_build_info()
 {
   FirmwareInfo info;
   const auto fw_version = read_firmware_version();
-  const auto build_date = ethercat_device_->sdo_read<std::string>(static_cast<uint16_t>(od::FirmwareBuildInfoId), 0x01);
-  const auto git_tag = ethercat_device_->sdo_read<std::string>(static_cast<uint16_t>(od::FirmwareBuildInfoId), 0x02);
-  const auto git_hash = ethercat_device_->sdo_read<std::string>(static_cast<uint16_t>(od::FirmwareBuildInfoId), 0x03);
-  auto capabilities_raw =
-      ethercat_device_->sdo_read<uint32_t>(static_cast<uint16_t>(od::FirmwareCapabilities), 0x00).value();
+  const auto build_date = ethercat_device_->sdo_read<std::string>(od::FirmwareBuildInfoId, 0x01);
+  const auto git_tag = ethercat_device_->sdo_read<std::string>(od::FirmwareBuildInfoId, 0x02);
+  const auto git_hash = ethercat_device_->sdo_read<std::string>(od::FirmwareBuildInfoId, 0x03);
+  auto capabilities_raw = ethercat_device_->sdo_read<uint32_t>(od::FirmwareCapabilitiesId, 0x00).value();
 
   if (!build_date || !git_tag || !git_hash || !capabilities_raw) {
     throw std::bad_optional_access();
@@ -212,8 +211,9 @@ double DuaDriveConfigurationInterface::read_maximum_current()
 }
 void DuaDriveConfigurationInterface::write_maximum_current(const double maximum_current)
 {
-  if (!ethercat_device_->sdo_write<float>(maximum_current * pdo_conversion_factors::motor_current_scaling,
-                                          od::Dsp402CurrentMaxId, 0)) {
+  if (!ethercat_device_->sdo_write<float>(
+          static_cast<float>(maximum_current * pdo_conversion_factors::motor_current_scaling), od::Dsp402CurrentMaxId,
+          0)) {
     throw DuaDriveAccessError("Cannot write maximum current - sdo write failed");
   }
 }
@@ -226,8 +226,9 @@ double DuaDriveConfigurationInterface::read_maximum_freeze_current()
 }
 void DuaDriveConfigurationInterface::write_maximum_freeze_current(const double maximum_freeze_current)
 {
-  if (!ethercat_device_->sdo_write<float>(maximum_freeze_current * pdo_conversion_factors::motor_current_scaling,
-                                          od::MaximumFreezeCurrentId, 0)) {
+  if (!ethercat_device_->sdo_write<float>(
+          static_cast<float>(maximum_freeze_current * pdo_conversion_factors::motor_current_scaling),
+          od::MaximumFreezeCurrentId, 0)) {
     throw DuaDriveAccessError("Cannot write maximum freeze current - sdo write failed");
   }
 }
@@ -240,8 +241,9 @@ double DuaDriveConfigurationInterface::read_maximum_joint_torque()
 }
 void DuaDriveConfigurationInterface::write_maximum_joint_torque(const double maximum_joint_torque)
 {
-  if (!ethercat_device_->sdo_write<float>(maximum_joint_torque * pdo_conversion_factors::joint_torque_scaling,
-                                          od::Dsp402JointTorqueMaxId, 0)) {
+  if (!ethercat_device_->sdo_write<float>(
+          static_cast<float>(maximum_joint_torque * pdo_conversion_factors::joint_torque_scaling),
+          od::Dsp402JointTorqueMaxId, 0)) {
     throw DuaDriveAccessError("Cannot write maximum joint torque - sdo write failed");
   }
 }
@@ -254,8 +256,9 @@ double DuaDriveConfigurationInterface::read_maximum_motor_velocity()
 }
 void DuaDriveConfigurationInterface::write_maximum_motor_velocity(const double maximum_motor_velocity)
 {
-  if (!ethercat_device_->sdo_write<float>(maximum_motor_velocity * pdo_conversion_factors::motor_velocity_scaling,
-                                          od::Dsp402MotorVelocityMaxId, 0)) {
+  if (!ethercat_device_->sdo_write<float>(
+          static_cast<float>(maximum_motor_velocity * pdo_conversion_factors::motor_velocity_scaling),
+          od::Dsp402MotorVelocityMaxId, 0)) {
     throw DuaDriveAccessError("Cannot write maximum motor velocity - sdo write failed");
   }
 }
@@ -353,11 +356,11 @@ void DuaDriveConfigurationInterface::write_error_state_behavior(const ErrorState
 // state of the brake
 BrakeState DuaDriveConfigurationInterface::read_current_brake_state()
 {
-  return static_cast<BrakeState>(ethercat_device_->sdo_read<uint32_t>(od::BrakeCurrentState, 0).value());
+  return static_cast<BrakeState>(ethercat_device_->sdo_read<uint32_t>(od::BrakeCurrentStateId, 0).value());
 }
 void DuaDriveConfigurationInterface::write_target_brake_state(const BrakeState target_state)
 {
-  if (!ethercat_device_->sdo_write<uint32_t>(static_cast<uint32_t>(target_state), od::BrakeTargetState, 0)) {
+  if (!ethercat_device_->sdo_write<uint32_t>(static_cast<uint32_t>(target_state), od::BrakeTargetStateId, 0)) {
     throw DuaDriveAccessError("Cannot write 'target brake state' - sdo write failed");
   }
 }
@@ -389,15 +392,18 @@ void DuaDriveConfigurationInterface::write_control_gains(const ControlMode& mode
   const auto index = control_mode_to_index.at(mode);
 
   bool success = true;
-  success &=
-      ethercat_device_->sdo_write<float>(gains.p * pdo_conversion_factors::gain_scaling, index, od::GainsCommonSidP)
-          .success;
-  success &=
-      ethercat_device_->sdo_write<float>(gains.i * pdo_conversion_factors::gain_scaling, index, od::GainsCommonSidI)
-          .success;
-  success &=
-      ethercat_device_->sdo_write<float>(gains.d * pdo_conversion_factors::gain_scaling, index, od::GainsCommonSidD)
-          .success;
+  success &= ethercat_device_
+                 ->sdo_write<float>(static_cast<float>(gains.p * pdo_conversion_factors::gain_scaling), index,
+                                    od::GainsCommonSidP)
+                 .success;
+  success &= ethercat_device_
+                 ->sdo_write<float>(static_cast<float>(gains.i * pdo_conversion_factors::gain_scaling), index,
+                                    od::GainsCommonSidI)
+                 .success;
+  success &= ethercat_device_
+                 ->sdo_write<float>(static_cast<float>(gains.d * pdo_conversion_factors::gain_scaling), index,
+                                    od::GainsCommonSidD)
+                 .success;
   if (!success) {
     throw DuaDriveAccessError("Cannot write 'control gains' - sdo write failed");
   }
@@ -416,7 +422,8 @@ double DuaDriveConfigurationInterface::read_maximum_current_integrator()
 }
 void DuaDriveConfigurationInterface::write_maximum_current_integrator(const double maximum_integrator)
 {
-  if (!ethercat_device_->sdo_write<float>(maximum_integrator, od::CurrentIntegratorSaturationId, 0)) {
+  if (!ethercat_device_->sdo_write<float>(static_cast<float>(maximum_integrator), od::CurrentIntegratorSaturationId,
+                                          0)) {
     throw DuaDriveAccessError("Cannot write 'maximum current integrator' - sdo write failed");
   }
 }
@@ -425,11 +432,12 @@ void DuaDriveConfigurationInterface::write_maximum_current_integrator(const doub
 // used in almost all modes apart from Current and JointTorque
 double DuaDriveConfigurationInterface::read_maximum_torque_integrator()
 {
-  return ethercat_device_->sdo_read<float>(od::JointTorqueIntegratorSaturation, 0).value();
+  return ethercat_device_->sdo_read<float>(od::JointTorqueIntegratorSaturationId, 0).value();
 }
 void DuaDriveConfigurationInterface::write_maximum_torque_integrator(const double maximum_integrator)
 {
-  if (!ethercat_device_->sdo_write<float>(maximum_integrator, od::JointTorqueIntegratorSaturation, 0)) {
+  if (!ethercat_device_->sdo_write<float>(static_cast<float>(maximum_integrator), od::JointTorqueIntegratorSaturationId,
+                                          0)) {
     throw DuaDriveAccessError("Cannot write 'maximum torque integrator' - sdo write failed");
   }
 }
@@ -471,7 +479,7 @@ void DuaDriveConfigurationInterface::write_fan_auto_range(const float lower_temp
     throw DuaDriveAccessError("Cannot write 'fan lower temperature' - sdo write failed");
   }
   if (!ethercat_device_->sdo_write<float>(upper_temperature, od::ControlFanId, od::ControlFanSidUpperTemperature)) {
-    throw DuaDriveAccessError("Cannot write 'fan lower temperature' - sdo write failed");
+    throw DuaDriveAccessError("Cannot write 'fan upper temperature' - sdo write failed");
   }
 }
 std::pair<float, float> DuaDriveConfigurationInterface::read_fan_auto_range()
