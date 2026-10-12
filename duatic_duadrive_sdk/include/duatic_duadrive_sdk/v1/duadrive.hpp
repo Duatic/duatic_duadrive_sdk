@@ -28,6 +28,7 @@
 #include <duatic_message_logger/log.hpp>
 #include <duatic_ethercat_interface/ethercat_interface.hpp>
 
+#include "duatic_duadrive_sdk/exceptions.hpp"
 #include "duatic_duadrive_sdk/v1/pdo.hpp"
 #include "duatic_duadrive_sdk/v1/object_dictionary_static.hpp"
 #include "duatic_duadrive_sdk/v1/statemachine.hpp"
@@ -50,6 +51,9 @@ public:
     , logger_(message_logger::get_logger_with_default_sink("DuaDrive"))
     , configuration_interface_(logger_, ethercat_device_)
   {
+    if (tx_pdo_type_ == TxPdoType::D) {
+      throw DuaDriveConfigurationError("TxPdoType::D is legacy and no longer supported");
+    }
     ethercat_device_->register_hooks(
         ethercat_interface::EthercatDevice::Hooks{ .on_startup = std::bind(&DuaDrive::on_startup, this),
                                                    .on_pdo_configured = std::bind(&DuaDrive::on_pdo_configured, this),
@@ -96,7 +100,6 @@ public:
   }
   /**
    * @brief set_fsm_goal_state - request the drive statemachine to perform a transition into the desired state
-   * @throws can throw
    */
   void set_fsm_goal_state(const FSMState& goal_state);
   /**

@@ -88,6 +88,7 @@ ament_export_targets(
 )
 ament_export_dependencies(
   duatic_ethercat_interface
+  duatic_message_logger
 )
 
 ament_package()

@@ -151,7 +151,7 @@ struct PidGains
  */
 inline const std::unordered_map<ControlMode, ethercat_interface::SDOIndex> control_mode_to_index{
   { ControlMode::Current, od::GainsCurrentCtrlId },
-  // not implemented on motor side{ ControlMode::MotorPosition, od::GainsMotorPositionCtrlId },
+  // ControlMode::MotorPosition is intentionally absent - not implemented on the motor side.
   { ControlMode::MotorVelocity, od::GainsMotorVelocityCtrlId },
   { ControlMode::JointPosition, od::GainsJointPositionCtrlId },
   { ControlMode::JointPositionTorque, od::GainsJointPositionCtrlId },

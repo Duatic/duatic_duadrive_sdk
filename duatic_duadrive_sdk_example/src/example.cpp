@@ -119,7 +119,7 @@ int main(int argc, char** argv)
   SingleBusExecutor executor{ bus };
   executor.spin();
 
-  std::chrono::system_clock::time_point last_update = std::chrono::system_clock::now();
+  std::chrono::steady_clock::time_point last_update = std::chrono::steady_clock::now();
 
   std::this_thread::sleep_for(std::chrono::milliseconds(10));
   drive.sync_read();
@@ -142,7 +142,7 @@ int main(int argc, char** argv)
   drive.set_fsm_goal_state(FSMState::ControlOp);
 
   while (!abort_) {
-    const auto now = std::chrono::system_clock::now();
+    const auto now = std::chrono::steady_clock::now();
 
     if (now - last_update > std::chrono::milliseconds(100)) {
       // These calls synchronize PDO ecat readings into the drive object

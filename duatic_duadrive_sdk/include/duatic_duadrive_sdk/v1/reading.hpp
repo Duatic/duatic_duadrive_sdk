@@ -90,7 +90,7 @@ public:
   std::optional<double> joint_position_commanded{};
   // joint velocity [rad/s]
   std::optional<double> joint_velocity_commanded{};
-  // joint torque [rad/s]
+  // joint torque [Nm]
   std::optional<double> joint_torque_commanded{};
   // commanded h-bridge duty cycles (range not verified against firmware docs)
   std::optional<Vector3> duty_cycles;

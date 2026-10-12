@@ -26,6 +26,7 @@
 
 #include <type_traits>
 
+#include "duatic_duadrive_sdk/exceptions.hpp"
 #include "duatic_duadrive_sdk/v1/pdo.hpp"
 #include "duatic_duadrive_sdk/v1/control_mode.hpp"
 #include "duatic_duadrive_sdk/v1/configuration_types.hpp"
@@ -105,9 +106,14 @@ public:
   {
     command_parameter_1 = static_cast<float>(desired_current * pdo_conversion_factors::motor_current_scaling);
   }
-  void set_desired_d_current([[maybe_unused]] const float desired_current)
+  void set_desired_d_current(const float desired_current)
   {
-    // TODO(firesurfer) currently not implemented in firmware
+    // TODO(firesurfer) currently not implemented in firmware - there is no PDO slot to transmit it.
+    // A value of 0 (the default) is accepted silently since it's a no-op either way; any other value
+    // can't actually be delivered to the drive, so reject it rather than silently discarding it.
+    if (desired_current != 0.0F) {
+      throw DuaDriveConfigurationError("CurrentModeCommand: non-zero d-axis current is not implemented in firmware");
+    }
   }
 
   auto get_desired_q_current() const

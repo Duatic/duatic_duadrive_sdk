@@ -56,7 +56,7 @@ public:
   // unique serial number
   std::string read_drive_serial_number();
   // unique identification of used drive hardware
-  BoardHardwareIdentification read_hardware_idenfitication();
+  BoardHardwareIdentification read_hardware_identification();
 
   // user configurable name
   std::string read_drive_name();
@@ -96,7 +96,7 @@ public:
   double read_maximum_motor_velocity();
   void write_maximum_motor_velocity(const double maximum_motor_velocity);
 
-  // direction - determine positive / negative turning diretion
+  // direction - determine positive / negative turning direction
   Direction read_direction();
   void write_direction(const Direction direction);
 

@@ -25,6 +25,7 @@
 #pragma once
 
 #include <cstdint>
+#include <numbers>  // NOLINT(build/include_order) - cpplint doesn't know this C++20 header yet
 #include <unordered_map>
 
 #include "duatic_duadrive_sdk/v1/reading.hpp"
@@ -246,9 +247,9 @@ struct TxPdoE
   float measured_imu_angular_velocity_y = 0.0;
   float measured_imu_angular_velocity_z = 0.0;
   float measured_imu_angular_velocity_w = 0.0;
-  int32_t measured_coil_temp1 = 0.0;
-  int32_t measured_coil_temp2 = 0.0;
-  int32_t measured_coil_temp3 = 0.0;
+  int32_t measured_coil_temp1 = 0;
+  int32_t measured_coil_temp2 = 0;
+  int32_t measured_coil_temp3 = 0;
 } __attribute__((packed));
 
 template <TxPdoType type>
@@ -285,7 +286,7 @@ struct TxPdoMapping<TxPdoType::E>
 
 namespace pdo_conversion_factors
 {
-static constexpr double rpm_per_rads = 60.0 / (2.0 * M_PI);
+static constexpr double rpm_per_rads = 60.0 / (2.0 * std::numbers::pi_v<double>);
 
 static constexpr double milli_scaling = 1000.0;
 static constexpr double kilo_scaling = 0.001;
