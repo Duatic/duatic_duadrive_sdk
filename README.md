@@ -1,8 +1,8 @@
 # duatic_duadrive_sdk
-[![Jazzy](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/mbloechli/e3057c0faad0d70f96f497c5b8612cf9/raw/duatic_duadrive_sdk-jazzy.json)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
-[![Kilted](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/mbloechli/e3057c0faad0d70f96f497c5b8612cf9/raw/duatic_duadrive_sdk-kilted.json)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
-[![Lyrical](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/mbloechli/e3057c0faad0d70f96f497c5b8612cf9/raw/duatic_duadrive_sdk-lyrical.json)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
-[![Rolling](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/mbloechli/e3057c0faad0d70f96f497c5b8612cf9/raw/duatic_duadrive_sdk-rolling.json)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
+[![Jazzy](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/jazzy.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
+[![Kilted](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/kilted.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
+[![Lyrical](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/lyrical.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
+[![Rolling](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/rolling.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
 
 This repository contains the C++20 based SDK for the [Duatic](https://duatic.com) DuaDrive. A high performance robotic actuator.
 

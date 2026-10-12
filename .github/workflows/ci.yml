@@ -18,9 +18,11 @@ on:
 
 jobs:
   ci:
+    permissions:
+      contents: write
     uses: Duatic/ci-workflows/.github/workflows/ci_orchestrator.yml@v1
     with:
       ros_distro: ${{ inputs.ros_distro }}
       runner: self-hosted
-      badge_gist_id: e3057c0faad0d70f96f497c5b8612cf9
+      badge_branch: true
     secrets: inherit
