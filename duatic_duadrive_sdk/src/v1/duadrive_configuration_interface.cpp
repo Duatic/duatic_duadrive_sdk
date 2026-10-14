@@ -302,6 +302,9 @@ Direction DuaDriveConfigurationInterface::read_direction()
 }
 void DuaDriveConfigurationInterface::write_direction(const Direction direction)
 {
+  if (direction == Direction::NA) {
+    throw DuaDriveConfigurationError("Cannot write 'direction' - Direction::NA is not a valid direction");
+  }
   const int16_t raw = static_cast<int16_t>(direction);
   throw_if_write_failed(ethercat_device_->sdo_write<int16_t>(raw, od::ControlDirectionId, 0), logger_, "direction");
 }
@@ -372,8 +375,16 @@ void DuaDriveConfigurationInterface::write_error_state_behavior(const ErrorState
 // state of the brake
 BrakeState DuaDriveConfigurationInterface::read_current_brake_state()
 {
-  return static_cast<BrakeState>(unwrap_or_throw(ethercat_device_->sdo_read<uint32_t>(od::BrakeCurrentStateId, 0),
-                                                 logger_, "current brake state"));
+  const uint32_t val =
+      unwrap_or_throw(ethercat_device_->sdo_read<uint32_t>(od::BrakeCurrentStateId, 0), logger_, "current brake state");
+  if (val == static_cast<uint32_t>(BrakeState::Engaged)) {
+    return BrakeState::Engaged;
+  } else if (val == static_cast<uint32_t>(BrakeState::Excited)) {
+    return BrakeState::Excited;
+  } else if (val == static_cast<uint32_t>(BrakeState::Holding)) {
+    return BrakeState::Holding;
+  }
+  throw DuaDriveConfigurationError("Invalid value for 'current brake state': " + std::to_string(val));
 }
 void DuaDriveConfigurationInterface::write_target_brake_state(const BrakeState target_state)
 {
@@ -474,8 +485,16 @@ void DuaDriveConfigurationInterface::write_fan_mode(const FanMode mode)
 }
 FanMode DuaDriveConfigurationInterface::read_fan_mode()
 {
-  return static_cast<FanMode>(unwrap_or_throw(
-      ethercat_device_->sdo_read<uint32_t>(od::ControlFanId, od::ControlFanSidMode), logger_, "fan mode"));
+  const uint32_t val = unwrap_or_throw(ethercat_device_->sdo_read<uint32_t>(od::ControlFanId, od::ControlFanSidMode),
+                                       logger_, "fan mode");
+  if (val == static_cast<uint32_t>(FanMode::Off)) {
+    return FanMode::Off;
+  } else if (val == static_cast<uint32_t>(FanMode::Auto)) {
+    return FanMode::Auto;
+  } else if (val == static_cast<uint32_t>(FanMode::Manual)) {
+    return FanMode::Manual;
+  }
+  throw DuaDriveConfigurationError("Invalid value for 'fan mode': " + std::to_string(val));
 }
 
 // target intensity in manual mode

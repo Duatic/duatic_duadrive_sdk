@@ -75,6 +75,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_configuration_comparison test/v1/configuration_comparison_test.cpp)
   target_link_libraries(test_configuration_comparison duatic_duadrive_sdk_v1)
+  ament_add_gtest(test_units test/v1/units_test.cpp)
+  target_link_libraries(test_units duatic_duadrive_sdk_v1)
 endif()
 
 ament_export_include_directories(

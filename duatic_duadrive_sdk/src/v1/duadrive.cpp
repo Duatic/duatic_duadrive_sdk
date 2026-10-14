@@ -42,19 +42,35 @@ void DuaDrive::on_startup()
 void DuaDrive::on_pre_shutdown()
 {
   // At shutdown enforce to drive to go into StandyBy state and engage the brakes
+  // NOTE: this hook is invoked from within EthercatBus::shutdown() which might be called from a destructor
+  // (e.g. ~SingleBusExecutor) - therefore it must never throw, otherwise std::terminate is called and the bus
+  // shutdown is aborted half way.
   logging::info(logger_) << "Shutting down drive";
 
-  set_fsm_goal_state(FSMState::Standby);
-  sync_write();
+  try {
+    set_fsm_goal_state(FSMState::Standby);
+    sync_write();
+  } catch (const std::exception& ex) {
+    logging::error(logger_) << "Failed to request 'Standby' at shutdown: " << ex.what();
+  }
 
   if (shutdown_behavior_ == SDKShutdownBehavior::EngageBrakes) {
-    logging::info(logger_) << "Engaging brake";
-    configuration_interface().write_target_brake_state(BrakeState::Engaged);
+    try {
+      logging::info(logger_) << "Engaging brake";
+      configuration_interface().write_target_brake_state(BrakeState::Engaged);
+    } catch (const std::exception& ex) {
+      logging::error(logger_) << "Failed to engage brake at shutdown: " << ex.what();
+    }
   }
   logging::info(logger_) << "Shutdown finished";
 }
 void DuaDrive::on_post_shutdown()
 {
+  // PDO communication is not available anymore - drop all state that refers to it so that stale data is not reported
+  // and a potential bus restart starts from a clean state
+  pdo_configured_ = false;
+  last_reading_.reset();
+  drive_clock_epoch_.reset();
 }
 void DuaDrive::on_pdo_configured()
 {

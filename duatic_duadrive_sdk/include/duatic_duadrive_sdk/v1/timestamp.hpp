@@ -41,11 +41,18 @@ inline constexpr std::chrono::nanoseconds drive_clock_tick_period{ 40 };
  * @param ticks raw tick count as transmitted in the tx pdo
  * @param receive_time host time point at which the pdo carrying @p ticks was read
  * @param drive_clock_epoch host time point corresponding to drive clock tick 0; bootstrapped from the first
- * call and reused (by reference) on subsequent calls
+ * call with a valid (non zero) tick count and reused (by reference) on subsequent calls
+ * @return the translated time stamp or std::nullopt if @p ticks is 0 (no valid drive time available yet, e.g. the
+ * pdo has not been updated by the drive so far)
+ * @note the epoch is a one-shot offset estimate (including the transmission latency of the first pdo) - drift between
+ * the drive clock and the host clock is not corrected
  */
-inline TimeStamp translate_drive_time_stamp(uint64_t ticks, const TimeStamp& receive_time,
-                                            std::optional<TimeStamp>& drive_clock_epoch)
+inline std::optional<TimeStamp> translate_drive_time_stamp(uint64_t ticks, const TimeStamp& receive_time,
+                                                           std::optional<TimeStamp>& drive_clock_epoch)
 {
+  if (ticks == 0) {
+    return std::nullopt;
+  }
   const auto drive_duration = std::chrono::duration_cast<TimeStamp::duration>(ticks * drive_clock_tick_period);
   if (!drive_clock_epoch) {
     drive_clock_epoch = receive_time - drive_duration;

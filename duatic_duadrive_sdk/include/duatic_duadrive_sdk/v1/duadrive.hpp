@@ -38,14 +38,33 @@
 namespace duatic::duadrive_sdk::v1
 {
 /**
- * @note all functions are intended to be called from the same thread
+ * @brief DuaDrive - high level interface to a single DuaDrive on an ethercat bus
+ *
+ * Typical lifecycle:
+ *  1. construct with a device acquired from an initialized EthercatBus
+ *  2. (optional) perform configuration via configuration_interface() - blocking SDO calls
+ *  3. bus->startup(), bus->activate() and spin the bus (e.g. via a SingleBusExecutor)
+ *  4. cyclically: sync_read() -> get_latest_reading() / stage_command() / set_fsm_goal_state() -> sync_write()
+ *  5. stop the executor / shut down the bus - the drive is then requested to go into Standby and (depending on
+ *     configure_sdk_shutdown_behavior()) the brake is engaged
+ *
+ * @note all public functions are intended to be called from the same (application) thread. The bus lifecycle hooks
+ * (startup / pdo configured / shutdown) are executed on the thread that calls bus->startup() / bus->shutdown() (e.g.
+ * the thread stopping or destroying the executor).
+ * @note configuration_interface() performs blocking SDO calls and must not be used from a realtime loop
  */
 class DuaDrive
 {
 public:
+  /**
+   * @param ethercat_device - device acquired from the bus via EthercatBus::acquire_device (must not be null)
+   * @param rx_pdo_type - RxPDO layout, reserved for future RxPDO variants (currently only RxPdoType::A exists)
+   * @param tx_pdo_type - TxPDO layout which determines which fields of the Reading are populated
+   */
   DuaDrive(std::shared_ptr<ethercat_interface::EthercatDevice> ethercat_device, const RxPdoType rx_pdo_type,
            const TxPdoType tx_pdo_type)
-    : ethercat_device_(ethercat_device)
+    : ethercat_device_(ethercat_device ? ethercat_device :
+                                         throw DuaDriveConfigurationError("DuaDrive: ethercat_device must not be null"))
     , rx_pdo_type_(rx_pdo_type)
     , tx_pdo_type_(tx_pdo_type)
     , logger_(message_logger::get_logger_with_default_sink("DuaDrive"))
@@ -75,7 +94,7 @@ public:
    */
   void sync_read();
   /**
-   * @brief update_write - perform a single write which brings the latest internal state to the line
+   * @brief sync_write - perform a single write which brings the latest internal state to the line
    */
   void sync_write();
 
@@ -85,7 +104,8 @@ public:
   void stage_command(const Command& cmd);
   /**
    * @brief check if the drive has a reading available
-   * This should almost always be the case but when 'update_read' has never been called so far
+   * This should almost always be the case but when 'sync_read' has never been called so far (or the bus has been shut
+   * down in the meantime)
    */
   bool has_reading() const
   {
@@ -93,10 +113,14 @@ public:
   }
   /**
    * @brief obtain the latest received reading from the drive
+   * @throws DuaDriveAccessError if no reading is available yet (see has_reading())
    */
   const Reading& get_latest_reading() const
   {
-    return last_reading_.value();
+    if (!last_reading_) {
+      throw DuaDriveAccessError("No reading available yet - call sync_read() after the bus is active");
+    }
+    return *last_reading_;
   }
   /**
    * @brief set_fsm_goal_state - request the drive statemachine to perform a transition into the desired state
@@ -111,10 +135,11 @@ public:
   }
   /**
    * @brief get_current_fsm_state - get the currently active fsm state
+   * @throws DuaDriveAccessError if no reading is available yet (see has_reading())
    */
   FSMState get_current_fsm_state() const
   {
-    return last_reading_.value().status_word.get_fsm_state();
+    return get_latest_reading().status_word.get_fsm_state();
   }
   /**
    * @brief fsm_goal_state_reached - check if the requested goal state has been reached
@@ -170,6 +195,11 @@ public:
     return configuration_interface_;
   }
 
+  /**
+   * @brief configure_sdk_shutdown_behavior - configure what the SDK does with the drive when the bus is shut down
+   * Independent of this setting the drive is requested to go into Standby. With SDKShutdownBehavior::EngageBrakes
+   * (default) the brake is additionally engaged via SDO.
+   */
   void configure_sdk_shutdown_behavior(const SDKShutdownBehavior behavior)
   {
     shutdown_behavior_ = behavior;
@@ -204,7 +234,7 @@ private:
 
   // Internal methods
   void configure_pdo(const RxPdoType rx_pdo_type, const TxPdoType tx_pdo_type);
-  // Used internally in update_read to actually get the latest ethercat data state and create a reading object from it
+  // Used internally in sync_read to actually get the latest ethercat data state and create a reading object from it
   Reading create_reading();
 };
 

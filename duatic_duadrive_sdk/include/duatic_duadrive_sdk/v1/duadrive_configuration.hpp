@@ -40,51 +40,51 @@ namespace duatic::duadrive_sdk::v1
 struct DuaDriveConfiguration
 {
   // user configurable name
-  std::string drive_name;
+  std::string drive_name{};
 
   // maximum current in [A]
-  double maximum_current;
+  double maximum_current{};
 
   // maximum current for freeze mode in [A]
-  double maximum_freeze_current;
+  double maximum_freeze_current{};
 
   // maximum torque on joint side in [Nm] that the drive is allowed to produce
-  double maximum_joint_torque;
+  double maximum_joint_torque{};
 
   // maximum value of the current controller integrator [A]
-  double maximum_current_integrator;
+  double maximum_current_integrator{};
 
   // maximum value of any integrator that corresponds to a physical torque [Nm]
   // used in almost all modes apart from Current and JointTorque
-  double maximum_torque_integrator;
+  double maximum_torque_integrator{};
 
   // maximum allowed velocity of the motor in [rad/s]
-  double maximum_motor_velocity;
+  double maximum_motor_velocity{};
 
   // direction - determine positive / negative turning direction
-  Direction direction;
+  Direction direction{ Direction::NA };
 
   // soft position limits - point where the drive goes into error mode and freezes
-  JointLimits soft_position_limits;
+  JointLimits soft_position_limits{};
 
   // hard position limits - point where the drive goes into fatal mode
-  JointLimits hard_position_limits;
+  JointLimits hard_position_limits{};
 
   // error state behavior - what shall the drive do when it enters error state
-  ErrorStateBehavior error_state_behavior;
+  ErrorStateBehavior error_state_behavior{ ErrorStateBehavior::Freeze };
 
   // per-control-mode PID gains
   std::map<ControlMode, PidGains> control_gains;
 
   // integrated fan configuration
-  FanMode fan_mode;
+  FanMode fan_mode{ FanMode::Auto };
 
   // target intensity in manual mode
-  uint32_t fan_manual_intensity;
+  uint32_t fan_manual_intensity{};
 
   // range in auto mode for selecting intensity
-  float fan_auto_range_lower_temperature;
-  float fan_auto_range_upper_temperature;
+  float fan_auto_range_lower_temperature{};
+  float fan_auto_range_upper_temperature{};
 
   // Direct-drive motor/joint encoder alpha filters.
   MotorJointFilterParameters motor_joint_filter_parameters;
@@ -109,6 +109,10 @@ DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterfa
 
 /**
  * @brief write_configuration_to_drive - write a full drive configuration via SDO calls
+ * @note the configuration is written field by field and is not atomic - in case of an error the drive might be left
+ * with a partially applied configuration
+ * @note the configuration is only applied to the drive's RAM. Call
+ * DuaDriveConfigurationInterface::write_configuration_to_flash() to persist it
  * @param interface - configuration interface of the drive to write to
  * @param configuration - the configuration to apply
  * @throws propagates whatever the underlying DuaDriveConfigurationInterface write_*() calls throw

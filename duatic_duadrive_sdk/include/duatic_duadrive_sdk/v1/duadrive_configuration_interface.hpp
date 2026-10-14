@@ -49,6 +49,9 @@ public:
     : logger_(logger), ethercat_device_(ethercat_device)
   {
   }
+  // Holds a reference to the logger of the owning DuaDrive - copying it out would allow it to outlive the drive
+  DuaDriveConfigurationInterface(const DuaDriveConfigurationInterface&) = delete;
+  DuaDriveConfigurationInterface& operator=(const DuaDriveConfigurationInterface&) = delete;
 
   // model identification of the drive
   std::string read_drive_model();

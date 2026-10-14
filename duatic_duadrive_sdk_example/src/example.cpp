@@ -123,6 +123,10 @@ int main(int argc, char** argv)
 
   std::this_thread::sleep_for(std::chrono::milliseconds(10));
   drive.sync_read();
+  if (!drive.has_reading()) {
+    std::cout << "No reading received from the drive" << std::endl;
+    return -1;
+  }
 
   auto statusword = drive.get_latest_reading().status_word;
   if (statusword.has_warnings() || statusword.has_errors() || statusword.has_fatals()) {
@@ -133,7 +137,10 @@ int main(int argc, char** argv)
   if (drive.get_current_fsm_state() == FSMState::Error) {
     logging::warning() << "Drive is in Error State - trying to clear errors" << std::endl;
     drive.set_fsm_goal_state(FSMState::Standby);
-    drive.wait_until_goal_state_reached(std::chrono::milliseconds(100));
+    if (!drive.wait_until_goal_state_reached(std::chrono::milliseconds(100))) {
+      logging::error() << "Could not clear errors - drive is in state: " << drive.get_current_fsm_state() << std::endl;
+      return -1;
+    }
     if (abort_) {
       return -1;
     }
@@ -174,6 +181,7 @@ int main(int argc, char** argv)
     if (executor.has_rt_error()) {
       std::cout << executor.full_diagnostics() << std::endl;
       executor.stop();
+      return -1;
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(20));
   }

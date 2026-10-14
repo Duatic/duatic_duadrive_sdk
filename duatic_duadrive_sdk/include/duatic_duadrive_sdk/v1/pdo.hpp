@@ -51,6 +51,7 @@ struct RxPdoA
   float command_parameter_7{};
   float command_parameter_8{};
 } __attribute__((packed));
+static_assert(sizeof(RxPdoA) == 40, "RxPdoA layout must match the firmware");
 
 template <RxPdoType type>
 struct RxPdoMapping;
@@ -96,6 +97,7 @@ struct TxPdoA
   float measured_joint_acceleration = 0.0;
   float measured_joint_torque = 0.0;
 } __attribute__((packed));
+static_assert(sizeof(TxPdoA) == 56, "TxPdoA layout must match the firmware");
 
 struct TxPdoB
 {
@@ -119,6 +121,7 @@ struct TxPdoB
   float measured_imu_angular_velocity_z = 0.0;
   float measured_imu_angular_velocity_w = 0.0;
 } __attribute__((packed));
+static_assert(sizeof(TxPdoB) == 84, "TxPdoB layout must match the firmware");
 
 struct TxPdoC
 {
@@ -166,6 +169,7 @@ struct TxPdoC
   float measured_imu_angular_velocity_z = 0.0;
   float measured_imu_angular_velocity_w = 0.0;
 } __attribute__((packed));
+static_assert(sizeof(TxPdoC) == 192, "TxPdoC layout must match the firmware");
 
 struct TxPdoD
 {
@@ -251,6 +255,7 @@ struct TxPdoE
   int32_t measured_coil_temp2 = 0;
   int32_t measured_coil_temp3 = 0;
 } __attribute__((packed));
+static_assert(sizeof(TxPdoE) == 204, "TxPdoE layout must match the firmware");
 
 template <TxPdoType type>
 struct TxPdoMapping;
@@ -404,10 +409,10 @@ inline Reading reading_from_pdo<TxPdoC>(const TxPdoC& pdo, const TimeStamp& rece
   reading.phase_currents = { pdo.measured_current_phase_u, pdo.measured_current_phase_v, pdo.measured_current_phase_w };
   reading.phase_voltages = { pdo.measured_voltage_phase_u, pdo.measured_voltage_phase_v, pdo.measured_voltage_phase_w };
 
-  reading.motor_velocity_commanded = pdo.desired_motor_velocity;
-  reading.joint_position_commanded = pdo.desired_joint_position;
-  reading.joint_velocity_commanded = pdo.desired_joint_velocity;
-  reading.joint_torque_commanded = pdo.desired_joint_torque;
+  reading.motor_velocity_commanded = pdo.desired_motor_velocity * motor_velocity_scaling_inv;
+  reading.joint_position_commanded = pdo.desired_joint_position * joint_position_scaling_inv;
+  reading.joint_velocity_commanded = pdo.desired_joint_velocity * joint_velocity_scaling_inv;
+  reading.joint_torque_commanded = pdo.desired_joint_torque * joint_torque_scaling_inv;
 
   // we ignore the IMU fields so far as they are currently only used for debugging purposes
 
@@ -454,10 +459,10 @@ inline Reading reading_from_pdo<TxPdoE>(const TxPdoE& pdo, const TimeStamp& rece
   reading.phase_currents = { pdo.measured_current_phase_u, pdo.measured_current_phase_v, pdo.measured_current_phase_w };
   reading.phase_voltages = { pdo.measured_voltage_phase_u, pdo.measured_voltage_phase_v, pdo.measured_voltage_phase_w };
 
-  reading.motor_velocity_commanded = pdo.desired_motor_velocity;
-  reading.joint_position_commanded = pdo.desired_joint_position;
-  reading.joint_velocity_commanded = pdo.desired_joint_velocity;
-  reading.joint_torque_commanded = pdo.desired_joint_torque;
+  reading.motor_velocity_commanded = pdo.desired_motor_velocity * motor_velocity_scaling_inv;
+  reading.joint_position_commanded = pdo.desired_joint_position * joint_position_scaling_inv;
+  reading.joint_velocity_commanded = pdo.desired_joint_velocity * joint_velocity_scaling_inv;
+  reading.joint_torque_commanded = pdo.desired_joint_torque * joint_torque_scaling_inv;
 
   reading.coil_temperatures = { pdo.measured_coil_temp1 / milli_scaling, pdo.measured_coil_temp2 / milli_scaling,
                                 pdo.measured_coil_temp3 / milli_scaling };
