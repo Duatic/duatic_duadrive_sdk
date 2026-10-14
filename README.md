@@ -1,4 +1,5 @@
 # duatic_duadrive_sdk
+[![Humble](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/humble.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
 [![Jazzy](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/jazzy.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
 [![Kilted](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/kilted.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
 [![Lyrical](https://github.com/Duatic/duatic_duadrive_sdk/raw/badges/lyrical.svg)](https://github.com/Duatic/duatic_duadrive_sdk/actions/workflows/ci.yml)
