@@ -29,6 +29,7 @@
 
 #include "duatic_duadrive_sdk/v1/timestamp.hpp"
 #include "duatic_duadrive_sdk/v1/statusword.hpp"
+
 namespace duatic::duadrive_sdk::v1
 {
 /**
@@ -41,6 +42,7 @@ public:
   Reading(const TimeStamp& tp, const Statusword& st_word) : time_stamp(tp), status_word(st_word)
   {
   }
+
   /** @brief Representation of measurements for all 3 phase order U,V,W */
   using Vector3 = std::array<double, 3>;
   /** @brief point in time this reading was received */

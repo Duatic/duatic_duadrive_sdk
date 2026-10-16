@@ -28,6 +28,7 @@
 #include "duatic_duadrive_sdk/v1/object_dictionary_static.hpp"
 #include "duatic_duadrive_sdk/exceptions.hpp"
 #include "duatic_duadrive_sdk/v1/timestamp.hpp"
+
 namespace duatic::duadrive_sdk::v1
 {
 
@@ -39,6 +40,7 @@ void DuaDriveReal::on_startup()
 
   configure_pdo(rx_pdo_type_, tx_pdo_type_);
 }
+
 void DuaDriveReal::on_pre_shutdown()
 {
   // At shutdown enforce to drive to go into StandyBy state and engage the brakes
@@ -64,6 +66,7 @@ void DuaDriveReal::on_pre_shutdown()
   }
   logging::info(logger_) << "Shutdown finished";
 }
+
 void DuaDriveReal::on_post_shutdown()
 {
   // PDO communication is not available anymore - drop all state that refers to it so that stale data is not reported
@@ -72,10 +75,12 @@ void DuaDriveReal::on_post_shutdown()
   last_reading_.reset();
   drive_clock_epoch_.reset();
 }
+
 void DuaDriveReal::on_pdo_configured()
 {
   pdo_configured_ = true;
 }
+
 void DuaDriveReal::configure_pdo([[maybe_unused]] const RxPdoType rx_pdo_type, const TxPdoType tx_pdo_type)
 {
   // We currently only have single rx_pdo
@@ -97,6 +102,7 @@ void DuaDriveReal::sync_read()
   }
   last_reading_ = new_reading;
 }
+
 void DuaDriveReal::sync_write()
 {
   // write only makes sense when the pdo communciation is up and running
@@ -118,6 +124,7 @@ void DuaDriveReal::sync_write()
 
   ethercat_device_->set_rx_pdo<RxPdoA>(rx_pdo);
 }
+
 Reading DuaDriveReal::create_reading()
 {
   // This is the point in time when the actual reading of the pdo was performed
@@ -155,6 +162,7 @@ void DuaDriveReal::set_fsm_goal_state(const FSMState& goal_state)
 {
   goal_fsm_state_ = goal_state;
 }
+
 bool DuaDriveReal::fsm_goal_state_reached() const
 {
   if (!last_reading_) {
@@ -176,6 +184,7 @@ void DuaDriveReal::stage_command(const Command& cmd)
 {
   last_staged_command_ = cmd;
 }
+
 bool DuaDriveReal::wait_until_goal_state_reached(const std::chrono::milliseconds wait_time,
                                                  const std::chrono::milliseconds check_interval)
 {

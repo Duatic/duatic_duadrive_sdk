@@ -50,6 +50,7 @@ struct JointLimits
   {
     return math::is_close(lower, o.lower) && math::is_close(upper, o.upper);
   }
+
   bool operator!=(const JointLimits& o) const
   {
     return !(*this == o);
@@ -69,6 +70,7 @@ struct FirmwareCapabilities
   uint32_t timing_measurements : 1;
   uint32_t fieldweakening : 1;
 };
+
 static_assert(sizeof(FirmwareCapabilities) == sizeof(uint32_t));
 
 /**
@@ -149,6 +151,7 @@ struct PidGains
   {
     return math::is_close(p, o.p) && math::is_close(i, o.i) && math::is_close(d, o.d);
   }
+
   bool operator!=(const PidGains& o) const
   {
     return !(*this == o);

@@ -49,6 +49,7 @@ struct Warnings
   bool encoder_crc_gear{};
   bool encoder_crc_joint{};
 };
+
 /**
  * @brief error flags of the status word
  */
@@ -63,6 +64,7 @@ struct Errors
   bool joint_position_limits_soft{};
   bool joint_position_limits_hard{};
 };
+
 /**
  * @brief fatal flags of the status word
  */
@@ -126,6 +128,7 @@ public:
 
     uint32_t fatal_joint_motor_encoder : 1;
   };
+
   static_assert(sizeof(DataBits) == sizeof(RawStatusWord));
 
   union Data
@@ -137,11 +140,13 @@ public:
     {
       return raw_ == other.raw_;
     }
+
     bool operator!=(const Data& other)
     {
       return raw_ != other.raw_;
     }
   };
+
   /**
    * @brief ctr
    * @param raw status word as read from the line
@@ -311,18 +316,22 @@ std::string to_string(const Errors& e);
 std::string to_string(const Fatals& f);
 std::string to_string(const Statusword& sw);
 std::string to_string(const StatusEvent& e);
+
 inline std::ostream& operator<<(std::ostream& os, const Warnings& w)
 {
   return os << to_string(w);
 }
+
 inline std::ostream& operator<<(std::ostream& os, const Errors& e)
 {
   return os << to_string(e);
 }
+
 inline std::ostream& operator<<(std::ostream& os, const Fatals& f)
 {
   return os << to_string(f);
 }
+
 inline std::ostream& operator<<(std::ostream& os, const Statusword& sw)
 {
   return os << to_string(sw);

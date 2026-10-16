@@ -38,6 +38,7 @@ enum class RxPdoType
 {
   A
 };
+
 struct RxPdoA
 {
   uint16_t controlword = 0;
@@ -51,6 +52,7 @@ struct RxPdoA
   float command_parameter_7{};
   float command_parameter_8{};
 } __attribute__((packed));
+
 static_assert(sizeof(RxPdoA) == 40, "RxPdoA layout must match the firmware");
 
 template <RxPdoType type>
@@ -97,6 +99,7 @@ struct TxPdoA
   float measured_joint_acceleration = 0.0;
   float measured_joint_torque = 0.0;
 } __attribute__((packed));
+
 static_assert(sizeof(TxPdoA) == 56, "TxPdoA layout must match the firmware");
 
 struct TxPdoB
@@ -121,6 +124,7 @@ struct TxPdoB
   float measured_imu_angular_velocity_z = 0.0;
   float measured_imu_angular_velocity_w = 0.0;
 } __attribute__((packed));
+
 static_assert(sizeof(TxPdoB) == 84, "TxPdoB layout must match the firmware");
 
 struct TxPdoC
@@ -169,6 +173,7 @@ struct TxPdoC
   float measured_imu_angular_velocity_z = 0.0;
   float measured_imu_angular_velocity_w = 0.0;
 } __attribute__((packed));
+
 static_assert(sizeof(TxPdoC) == 192, "TxPdoC layout must match the firmware");
 
 struct TxPdoD
@@ -255,6 +260,7 @@ struct TxPdoE
   int32_t measured_coil_temp2 = 0;
   int32_t measured_coil_temp3 = 0;
 } __attribute__((packed));
+
 static_assert(sizeof(TxPdoE) == 204, "TxPdoE layout must match the firmware");
 
 template <TxPdoType type>
@@ -283,6 +289,7 @@ struct TxPdoMapping<TxPdoType::D>
 {
   using type = TxPdoD;
 };
+
 template <>
 struct TxPdoMapping<TxPdoType::E>
 {

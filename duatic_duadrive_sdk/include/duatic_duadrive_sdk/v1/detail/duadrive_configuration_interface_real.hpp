@@ -56,6 +56,7 @@ public:
     : logger_(logger), ethercat_device_(ethercat_device)
   {
   }
+
   // Holds a reference to the logger of the owning DuaDriveReal - copying it out would allow it to outlive the drive
   DuaDriveConfigurationInterfaceReal(const DuaDriveConfigurationInterfaceReal&) = delete;
   DuaDriveConfigurationInterfaceReal& operator=(const DuaDriveConfigurationInterfaceReal&) = delete;

@@ -87,6 +87,7 @@ public:
         .on_pre_shutdown = std::bind(&DuaDriveReal::on_pre_shutdown, this),
         .on_post_shutdown = std::bind(&DuaDriveReal::on_post_shutdown, this) });
   }
+
   ~DuaDriveReal() override
   {
     ethercat_device_->reset_hooks();
@@ -99,10 +100,12 @@ public:
   void sync_read() override;
   void sync_write() override;
   void stage_command(const Command& cmd) override;
+
   bool has_reading() const override
   {
     return last_reading_.has_value();
   }
+
   const Reading& get_latest_reading() const override
   {
     if (!last_reading_) {
@@ -110,20 +113,25 @@ public:
     }
     return *last_reading_;
   }
+
   void set_fsm_goal_state(const FSMState& goal_state) override;
+
   FSMState get_fsm_goal_state() const override
   {
     return goal_fsm_state_;
   }
+
   FSMState get_current_fsm_state() const override
   {
     return get_latest_reading().status_word.get_fsm_state();
   }
+
   bool fsm_goal_state_reached() const override;
   bool wait_until_goal_state_reached(const std::chrono::milliseconds wait_time,
                                      const std::chrono::milliseconds check_interval = std::chrono::milliseconds{
                                          1 }) override;
   Statusword read_status_word() override;
+
   /**
    * @brief get_ethercat_device - obtain the underlying ethercat device implementation (e.g. for raw access to the bus)
    * @return the ethercat device
@@ -134,10 +142,12 @@ public:
   {
     return ethercat_device_;
   }
+
   message_logger::Logger& get_logger() override
   {
     return logger_;
   }
+
   /**
    * @brief get_ethercat_device_info - obtain common device information about the specified ethercat device
    * @return the device information
@@ -147,6 +157,7 @@ public:
   {
     return ethercat_device_->get_device_info();
   }
+
   /**
    * @brief configuration_interface - SDO backed configuration interface of this drive
    * @return the configuration interface
@@ -156,6 +167,7 @@ public:
   {
     return configuration_interface_;
   }
+
   void configure_sdk_shutdown_behavior(const SDKShutdownBehavior behavior) override
   {
     shutdown_behavior_ = behavior;

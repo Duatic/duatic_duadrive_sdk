@@ -69,6 +69,7 @@ struct Version
     minor = parts[1];
     patch = static_cast<uint8_t>(parts[2]);
   }
+
   /**
    * @brief unpack from the packed representation, see to_int()
    * @param ver - the packed version
@@ -84,6 +85,7 @@ struct Version
   {
     return major == o.major && minor == o.minor && patch == o.patch;
   }
+
   constexpr bool operator>(const Version& o) const
   {
     return to_int() > o.to_int();
@@ -97,6 +99,7 @@ struct Version
   {
     return static_cast<uint32_t>(major) << 24 | static_cast<uint32_t>(minor) << 8 | static_cast<uint32_t>(patch);
   }
+
   std::string to_string() const
   {
     return std::to_string(static_cast<int>(major)) + "." + std::to_string(static_cast<int>(minor)) + "." +

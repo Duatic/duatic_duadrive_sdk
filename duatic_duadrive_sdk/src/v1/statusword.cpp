@@ -48,6 +48,7 @@ FSMState Statusword::get_fsm_state() const
 {
   return to_FSMState(data_.bits_.fsm_state_);
 }
+
 ControlMode Statusword::get_control_mode() const
 {
   return to_control_mode(data_.bits_.control_mode_);
@@ -93,6 +94,7 @@ Fatals Statusword::get_fatals() const
   fatals.joint_motor_encoder = data_.bits_.fatal_joint_motor_encoder;
   return fatals;
 }
+
 bool Statusword::has_warnings() const
 {
   const Warnings w = get_warnings();
@@ -187,6 +189,7 @@ std::string to_string(const Fatals& f)
     s.resize(s.size() - 2);
   return s.empty() ? "none" : s;
 }
+
 std::string to_string(const Statusword& sw)
 {
   std::ostringstream oss;
@@ -242,10 +245,12 @@ bool StatusEvent::fsm_state_changed() const
 {
   return fsm_state_changed_;
 }
+
 FSMState StatusEvent::get_fsm_state_from() const
 {
   return fsm_state_from_;
 }
+
 FSMState StatusEvent::get_fsm_state_to() const
 {
   return fsm_state_to_;
@@ -255,10 +260,12 @@ bool StatusEvent::control_mode_changed() const
 {
   return control_mode_changed_;
 }
+
 ControlMode StatusEvent::get_control_mode_from() const
 {
   return control_mode_from_;
 }
+
 ControlMode StatusEvent::get_control_mode_to() const
 {
   return control_mode_to_;
@@ -268,22 +275,27 @@ const Warnings& StatusEvent::get_warnings_raised() const
 {
   return warnings_raised_;
 }
+
 const Warnings& StatusEvent::get_warnings_cleared() const
 {
   return warnings_cleared_;
 }
+
 const Errors& StatusEvent::get_errors_raised() const
 {
   return errors_raised_;
 }
+
 const Errors& StatusEvent::get_errors_cleared() const
 {
   return errors_cleared_;
 }
+
 const Fatals& StatusEvent::get_fatals_raised() const
 {
   return fatals_raised_;
 }
+
 const Fatals& StatusEvent::get_fatals_cleared() const
 {
   return fatals_cleared_;
@@ -293,6 +305,7 @@ const TimeStamp& StatusEvent::get_from_time() const
 {
   return from_time_;
 }
+
 const TimeStamp& StatusEvent::get_to_time() const
 {
   return to_time_;
@@ -308,11 +321,13 @@ static bool any(const Warnings& w)
          w.encoder_outlier_gear || w.encoder_outlier_joint || w.incomplete_calibration || w.encoder_crc_gear ||
          w.encoder_crc_joint;
 }
+
 static bool any(const Errors& e)
 {
   return e.invalid_joint_torque || e.pdo_timeout || e.direct_drive_elec_zero_offset_invalid ||
          e.max_velocity_exceeded || e.joint_position_limits_soft || e.joint_position_limits_hard;
 }
+
 static bool any(const Fatals& f)
 {
   return f.over_temperature_bridge || f.over_temperature_stator || f.over_temperature_cpu || f.motor_encoder ||

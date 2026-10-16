@@ -45,6 +45,7 @@ class DuaDriveConfigurationInterfaceMock final : public DuaDriveConfigurationInt
 {
 public:
   DuaDriveConfigurationInterfaceMock() = default;
+
   explicit DuaDriveConfigurationInterfaceMock(DuaDriveConfiguration initial_configuration)
     : configuration_(std::move(initial_configuration))
   {
@@ -54,14 +55,17 @@ public:
   {
     return drive_model_;
   }
+
   std::string read_drive_type() override
   {
     return drive_type_;
   }
+
   std::string read_drive_serial_number() override
   {
     return drive_serial_number_;
   }
+
   BoardHardwareIdentification read_hardware_identification() override
   {
     return hardware_identification_;
@@ -71,6 +75,7 @@ public:
   {
     return configuration_.drive_name;
   }
+
   void write_drive_name(const std::string& name) override
   {
     configuration_.drive_name = name;
@@ -80,14 +85,17 @@ public:
   {
     return bootloader_version_;
   }
+
   Version read_firmware_version() override
   {
     return firmware_version_;
   }
+
   FirmwareInfo read_firmware_build_info() override
   {
     return firmware_build_info_;
   }
+
   SetupInfo read_firmware_setup_info() override
   {
     return firmware_setup_info_;
@@ -97,6 +105,7 @@ public:
   {
     return configuration_.maximum_current;
   }
+
   void write_maximum_current(const double maximum_current) override
   {
     configuration_.maximum_current = maximum_current;
@@ -106,6 +115,7 @@ public:
   {
     return configuration_.maximum_freeze_current;
   }
+
   void write_maximum_freeze_current(const double maximum_freeze_current) override
   {
     configuration_.maximum_freeze_current = maximum_freeze_current;
@@ -115,6 +125,7 @@ public:
   {
     return configuration_.maximum_joint_torque;
   }
+
   void write_maximum_joint_torque(const double maximum_joint_torque) override
   {
     configuration_.maximum_joint_torque = maximum_joint_torque;
@@ -124,6 +135,7 @@ public:
   {
     return configuration_.maximum_current_integrator;
   }
+
   void write_maximum_current_integrator(const double maximum_integrator) override
   {
     configuration_.maximum_current_integrator = maximum_integrator;
@@ -133,6 +145,7 @@ public:
   {
     return configuration_.maximum_torque_integrator;
   }
+
   void write_maximum_torque_integrator(const double maximum_integrator) override
   {
     configuration_.maximum_torque_integrator = maximum_integrator;
@@ -142,6 +155,7 @@ public:
   {
     return configuration_.maximum_motor_velocity;
   }
+
   void write_maximum_motor_velocity(const double maximum_motor_velocity) override
   {
     configuration_.maximum_motor_velocity = maximum_motor_velocity;
@@ -151,6 +165,7 @@ public:
   {
     return configuration_.direction;
   }
+
   void write_direction(const Direction direction) override
   {
     // Mirrors DuaDriveConfigurationInterfaceReal::write_direction()
@@ -164,6 +179,7 @@ public:
   {
     return configuration_.soft_position_limits;
   }
+
   void write_soft_position_limits(const JointLimits& limits) override
   {
     configuration_.soft_position_limits = limits;
@@ -173,6 +189,7 @@ public:
   {
     return configuration_.hard_position_limits;
   }
+
   void write_hard_position_limits(const JointLimits& limits) override
   {
     configuration_.hard_position_limits = limits;
@@ -182,6 +199,7 @@ public:
   {
     return configuration_.error_state_behavior;
   }
+
   void write_error_state_behavior(const ErrorStateBehavior error) override
   {
     configuration_.error_state_behavior = error;
@@ -191,6 +209,7 @@ public:
   {
     return current_brake_state_;
   }
+
   void write_target_brake_state(const BrakeState target_state) override
   {
     ++write_target_brake_state_calls_;
@@ -214,6 +233,7 @@ public:
   {
     configuration_.fan_mode = mode;
   }
+
   FanMode read_fan_mode() override
   {
     return configuration_.fan_mode;
@@ -223,6 +243,7 @@ public:
   {
     configuration_.fan_manual_intensity = intensity;
   }
+
   uint32_t read_fan_manual_intensity() override
   {
     return configuration_.fan_manual_intensity;
@@ -233,6 +254,7 @@ public:
     configuration_.fan_auto_range_lower_temperature = lower_temperature;
     configuration_.fan_auto_range_upper_temperature = upper_temperature;
   }
+
   std::pair<float, float> read_fan_auto_range() override
   {
     return { configuration_.fan_auto_range_lower_temperature, configuration_.fan_auto_range_upper_temperature };
@@ -242,6 +264,7 @@ public:
   {
     return configuration_.motor_joint_filter_parameters;
   }
+
   void write_motor_joint_filter_parameters(const MotorJointFilterParameters& params) override
   {
     configuration_.motor_joint_filter_parameters = params;
@@ -251,6 +274,7 @@ public:
   {
     return configuration_.joint_velocity_for_acceleration_filter_parameters;
   }
+
   void write_joint_velocity_for_acceleration_filter_parameters(const FilterParameters& params) override
   {
     configuration_.joint_velocity_for_acceleration_filter_parameters = params;
@@ -260,6 +284,7 @@ public:
   {
     return configuration_.joint_acceleration_filter_parameters;
   }
+
   void write_joint_acceleration_filter_parameters(const FilterParameters& params) override
   {
     configuration_.joint_acceleration_filter_parameters = params;
@@ -272,60 +297,72 @@ public:
   {
     return configuration_;
   }
+
   const DuaDriveConfiguration& configuration() const
   {
     return configuration_;
   }
+
   /** @brief set the value returned by read_drive_model() */
   void set_drive_model(std::string value)
   {
     drive_model_ = std::move(value);
   }
+
   /** @brief set the value returned by read_drive_type() */
   void set_drive_type(std::string value)
   {
     drive_type_ = std::move(value);
   }
+
   /** @brief set the value returned by read_drive_serial_number() */
   void set_drive_serial_number(std::string value)
   {
     drive_serial_number_ = std::move(value);
   }
+
   /** @brief set the value returned by read_hardware_identification() */
   void set_hardware_identification(BoardHardwareIdentification value)
   {
     hardware_identification_ = std::move(value);
   }
+
   /** @brief set the value returned by read_bootloader_version() */
   void set_bootloader_version(Version value)
   {
     bootloader_version_ = value;
   }
+
   /** @brief set the value returned by read_firmware_version() */
   void set_firmware_version(Version value)
   {
     firmware_version_ = value;
   }
+
   /** @brief set the value returned by read_firmware_build_info() */
   void set_firmware_build_info(FirmwareInfo value)
   {
     firmware_build_info_ = std::move(value);
   }
+
   /** @brief set the value returned by read_firmware_setup_info() */
   void set_firmware_setup_info(SetupInfo value)
   {
     firmware_setup_info_ = std::move(value);
   }
+
   /** @brief set the value returned by read_gearbox_ratio() */
   void set_gearbox_ratio(const double value)
   {
     gearbox_ratio_ = value;
   }
+
   /** @brief value returned by write_configuration_to_flash() */
   void set_flash_write_result(const bool value)
   {
     flash_write_result_ = value;
   }
+
   /** @brief number of write_target_brake_state() calls so far */
   int write_target_brake_state_call_count() const
   {

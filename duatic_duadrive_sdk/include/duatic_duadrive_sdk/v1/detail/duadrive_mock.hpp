@@ -62,6 +62,7 @@ public:
 
   void sync_read() override;
   void sync_write() override;
+
   void stage_command(const Command& cmd) override
   {
     last_staged_command_ = cmd;
@@ -71,6 +72,7 @@ public:
   {
     return latest_reading_.has_value();
   }
+
   const Reading& get_latest_reading() const override
   {
     if (!latest_reading_) {
@@ -83,14 +85,17 @@ public:
   {
     goal_fsm_state_ = goal_state;
   }
+
   FSMState get_fsm_goal_state() const override
   {
     return goal_fsm_state_;
   }
+
   FSMState get_current_fsm_state() const override
   {
     return get_latest_reading().status_word.get_fsm_state();
   }
+
   bool fsm_goal_state_reached() const override;
   bool wait_until_goal_state_reached(const std::chrono::milliseconds wait_time,
                                      const std::chrono::milliseconds check_interval = std::chrono::milliseconds{
@@ -100,14 +105,17 @@ public:
   {
     return Statusword(state_.status_word.get_raw(), Clock::now());
   }
+
   message_logger::Logger& get_logger() override
   {
     return logger_;
   }
+
   DuaDriveConfigurationInterfaceMock& configuration_interface() override
   {
     return configuration_interface_;
   }
+
   void configure_sdk_shutdown_behavior(const SDKShutdownBehavior behavior) override
   {
     shutdown_behavior_ = behavior;
@@ -120,21 +128,25 @@ public:
   {
     latest_reading_.reset();
   }
+
   /** @brief last command passed to stage_command() */
   const Command& get_last_staged_command() const
   {
     return last_staged_command_;
   }
+
   /** @brief value passed to configure_sdk_shutdown_behavior() - the mock has no shutdown to apply it to */
   SDKShutdownBehavior configured_shutdown_behavior() const
   {
     return shutdown_behavior_;
   }
+
   /** @brief number of sync_read() calls so far */
   int sync_read_call_count() const
   {
     return sync_read_calls_;
   }
+
   /** @brief number of sync_write() calls so far */
   int sync_write_call_count() const
   {

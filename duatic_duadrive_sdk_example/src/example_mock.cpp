@@ -32,6 +32,7 @@
 using namespace duatic::duadrive_sdk::v1;  // NOLINT(build/namespaces)
 
 std::atomic_bool abort_{ false };
+
 void handle_sigint([[maybe_unused]] int sig)
 {
   abort_ = true;

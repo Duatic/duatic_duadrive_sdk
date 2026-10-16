@@ -69,6 +69,7 @@ protected:
   float command_parameter_6{};   // -> control_parameter_b
   float command_parameter_7{};   // -> control_parameter_c
   float command_parameter_8{};   // -> control_parameter_d
+
   explicit Command(ControlMode control_mode)
     : mode_of_operation(static_cast<std::underlying_type_t<ControlMode>>(control_mode))
   {
@@ -115,6 +116,7 @@ public:
   {
     command_parameter_3 = static_cast<float>(desired_torque * pdo_conversion_factors::joint_torque_scaling);
   }
+
   /** @brief get the desired joint torque [Nm] */
   auto get_desired_joint_torque() const
   {
@@ -140,6 +142,7 @@ public:
   {
     command_parameter_1 = static_cast<float>(desired_current * pdo_conversion_factors::motor_current_scaling);
   }
+
   /**
    * @brief set the desired d-axis current [A]
    * @param desired_current - desired d-axis current [A], must be 0
@@ -178,6 +181,7 @@ public:
   {
     command_parameter_2 = static_cast<float>(desired_motor_velocity * pdo_conversion_factors::motor_velocity_scaling);
   }
+
   /** @brief get the desired motor velocity [rad/s] */
   auto get_desired_motor_velocity() const
   {
@@ -201,6 +205,7 @@ public:
   {
     command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
+
   /** @brief get the desired joint velocity [rad/s] */
   auto get_desired_joint_velocity() const
   {
@@ -224,6 +229,7 @@ public:
   {
     command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
+
   /** @brief get the desired joint position [rad] */
   auto get_desired_joint_position() const
   {
@@ -249,6 +255,7 @@ public:
   {
     command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
+
   /** @brief get the desired joint position [rad] */
   auto get_desired_joint_position() const
   {
@@ -260,6 +267,7 @@ public:
   {
     command_parameter_3 = static_cast<float>(desired_joint_torque * pdo_conversion_factors::joint_torque_scaling);
   }
+
   /** @brief get the desired joint torque [Nm] */
   auto get_desired_joint_torque() const
   {
@@ -286,6 +294,7 @@ public:
   {
     command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
+
   /** @brief get the desired joint position [rad] */
   auto get_desired_joint_position() const
   {
@@ -297,6 +306,7 @@ public:
   {
     command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
+
   /** @brief get the desired joint velocity [rad/s] */
   auto get_desired_joint_velocity() const
   {
@@ -325,6 +335,7 @@ public:
   {
     command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
+
   /** @brief get the desired joint position [rad] */
   auto get_desired_joint_position() const
   {
@@ -336,6 +347,7 @@ public:
   {
     command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
+
   /** @brief get the desired joint velocity [rad/s] */
   auto get_desired_joint_velocity() const
   {
@@ -347,6 +359,7 @@ public:
   {
     command_parameter_3 = static_cast<float>(desired_joint_torque * pdo_conversion_factors::joint_torque_scaling);
   }
+
   /** @brief get the desired joint torque [Nm] */
   auto get_desired_joint_torque() const
   {
@@ -378,6 +391,7 @@ public:
   {
     command_parameter_4 = desired_joint_position * pdo_conversion_factors::joint_position_scaling;
   }
+
   /** @brief get the desired joint position [rad] */
   auto get_desired_joint_position() const
   {
@@ -389,6 +403,7 @@ public:
   {
     command_parameter_2 = static_cast<float>(desired_joint_velocity * pdo_conversion_factors::joint_velocity_scaling);
   }
+
   /** @brief get the desired joint velocity [rad/s] */
   auto get_desired_joint_velocity() const
   {
@@ -400,6 +415,7 @@ public:
   {
     command_parameter_3 = static_cast<float>(desired_joint_torque * pdo_conversion_factors::joint_torque_scaling);
   }
+
   /** @brief get the desired joint torque [Nm] */
   auto get_desired_joint_torque() const
   {
@@ -414,6 +430,7 @@ public:
     command_parameter_6 = static_cast<float>(pid_gains.i * pdo_conversion_factors::gain_scaling);
     command_parameter_7 = static_cast<float>(pid_gains.d * pdo_conversion_factors::gain_scaling);
   }
+
   /** @brief get the PID gains used by the drive for this command */
   auto get_pid_gains() const
   {
@@ -439,6 +456,7 @@ public:
   {
     command_parameter_4 = desired_motor_position * pdo_conversion_factors::motor_position_scaling;
   }
+
   /** @brief get the desired motor position [rad] */
   auto get_desired_motor_position() const
   {
@@ -456,12 +474,14 @@ public:
   {
     set_timestamp(tp);
   }
+
   /** @brief set the value the drive echoes back in Reading::joint_position */
   void set_timestamp(const double tp)
   {
     // Use the largest parameter we can use to transport the timestamp
     command_parameter_4 = tp;
   }
+
   /** @brief get the value the drive echoes back in Reading::joint_position */
   auto get_timestamp() const
   {

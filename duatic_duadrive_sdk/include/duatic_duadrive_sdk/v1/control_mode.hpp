@@ -88,6 +88,7 @@ inline std::string to_string(const ControlMode& mode)
       return "Unknown";
   }
 }
+
 inline std::ostream& operator<<(std::ostream& os, const ControlMode& mode)
 {
   os << to_string(mode);
