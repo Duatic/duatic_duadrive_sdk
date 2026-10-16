@@ -33,7 +33,7 @@ namespace duatic::duadrive_sdk::v1
 using TimeStamp = duatic::ethercat_interface::HighPrecisionTimeStamp;
 using Clock = duatic::ethercat_interface::HighPrecisionClock;
 
-// duration represented by a single tick of the drive's onboard clock counter, as transmitted in the tx pdo
+/** @brief duration of a single tick of the drive's onboard clock counter, as transmitted in the tx pdo */
 inline constexpr std::chrono::nanoseconds drive_clock_tick_period{ 40 };
 
 /**

@@ -34,6 +34,9 @@
 
 namespace duatic::duadrive_sdk::v1
 {
+/**
+ * @brief warning flags of the status word
+ */
 struct Warnings
 {
   bool over_temperature_bridge{};
@@ -46,6 +49,9 @@ struct Warnings
   bool encoder_crc_gear{};
   bool encoder_crc_joint{};
 };
+/**
+ * @brief error flags of the status word
+ */
 struct Errors
 {
   bool invalid_joint_torque{};
@@ -57,6 +63,9 @@ struct Errors
   bool joint_position_limits_soft{};
   bool joint_position_limits_hard{};
 };
+/**
+ * @brief fatal flags of the status word
+ */
 struct Fatals
 {
   bool over_temperature_bridge{};
@@ -69,6 +78,9 @@ struct Fatals
   bool joint_motor_encoder{};
 };
 
+/**
+ * @brief decoded drive status word: FSM state, active control mode and warning / error / fatal flags
+ */
 class Statusword
 {
 public:
@@ -133,6 +145,7 @@ public:
   /**
    * @brief ctr
    * @param raw status word as read from the line
+   * @param creation_time time the raw status word was received / created
    * @note this class is intended to be non mutable on purpose
    */
   Statusword(const RawStatusWord raw, const TimeStamp& creation_time);
@@ -143,7 +156,7 @@ public:
   RawStatusWord get_raw() const;
   /**
    * @brief get_creation_time - get the creation timestamp which is as close as possible to the timestamp this status
-   * word orginated from
+   * word originated from
    */
   const TimeStamp& get_creation_time() const;
   /**
@@ -166,10 +179,10 @@ public:
    */
   Errors get_errors() const;
   /**
-   * @brief get_fatals - extract the current fatatals state from the status word
+   * @brief get_fatals - extract the current fatals state from the status word
    */
   Fatals get_fatals() const;
-  /*
+  /**
    * @brief has_warnings - true if at least one warning flag is set in the status word
    */
   bool has_warnings() const;

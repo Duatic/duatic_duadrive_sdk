@@ -31,68 +31,72 @@
 #include "duatic_duadrive_sdk/v1/statusword.hpp"
 namespace duatic::duadrive_sdk::v1
 {
+/**
+ * @brief Reading - snapshot of the drive's cyclic (PDO) data, see DuaDriveBase::get_latest_reading()
+ * @note which std::optional fields are populated depends on the implementation (for DuaDriveReal on the TxPdoType)
+ */
 class Reading
 {
 public:
   Reading(const TimeStamp& tp, const Statusword& st_word) : time_stamp(tp), status_word(st_word)
   {
   }
-  // Representation of measurements for all 3 phase order U,V,W
+  /** @brief Representation of measurements for all 3 phase order U,V,W */
   using Vector3 = std::array<double, 3>;
-  // point in time this reading was received
+  /** @brief point in time this reading was received */
   TimeStamp time_stamp;
-  // point in time this reading was created on the drive
+  /** @brief point in time this reading was created on the drive */
   std::optional<TimeStamp> drive_time_stamp;
-  // current drive status word
+  /** @brief current drive status word */
   Statusword status_word;
 
   // Measured values
 
-  // q-axis current [A]
+  /** @brief q-axis current [A] */
   double current_q{};
-  // d-axis current [A]
+  /** @brief d-axis current [A] */
   std::optional<double> current_d{};
-  // motor position - multiturn [rad]
+  /** @brief motor position - multiturn [rad] */
   double motor_position{};
-  // motor velocity [rad/s]
+  /** @brief motor velocity [rad/s] */
   double motor_velocity{};
-  // joint position - multiturn [rad]
+  /** @brief joint position - multiturn [rad] */
   double joint_position{};
-  // joint velocity [rad/s]
+  /** @brief joint velocity [rad/s] */
   double joint_velocity{};
-  // joint acceleration [rad/ss]
+  /** @brief joint acceleration [rad/ss] */
   double joint_acceleration{};
-  // joint torque [Nm]
+  /** @brief joint torque [Nm] */
   double joint_torque{};
-  // dc bus voltage in [V]
+  /** @brief dc bus voltage in [V] */
   double dc_bus_voltage{};
-  // active electrical motor power [W]
+  /** @brief active electrical motor power [W] */
   double active_motor_power{};
-  // reactive electrical motor power [W]
+  /** @brief reactive electrical motor power [W] */
   double reactive_motor_power{};
-  // maximum temperature in the system [°C]
+  /** @brief maximum temperature in the system [°C] */
   double system_temperature{};
-  // temperatures of the single coils [°C]
+  /** @brief temperatures of the single coils [°C] */
   std::optional<Vector3> coil_temperatures;
-  // measured phase currents [A]
+  /** @brief measured phase currents [A] */
   std::optional<Vector3> phase_currents;
-  // measured phase voltages [V]
+  /** @brief measured phase voltages [V] */
   std::optional<Vector3> phase_voltages;
 
   // Feedback of commanded values
-  // q-axis current [A]
+  /** @brief q-axis current [A] */
   std::optional<double> current_q_commanded{};
-  // d-axis current [A]
+  /** @brief d-axis current [A] */
   std::optional<double> current_d_commanded{};
-  // motor velocity [rad/s]
+  /** @brief motor velocity [rad/s] */
   std::optional<double> motor_velocity_commanded{};
-  // joint positin [rad]
+  /** @brief joint position [rad] */
   std::optional<double> joint_position_commanded{};
-  // joint velocity [rad/s]
+  /** @brief joint velocity [rad/s] */
   std::optional<double> joint_velocity_commanded{};
-  // joint torque [Nm]
+  /** @brief joint torque [Nm] */
   std::optional<double> joint_torque_commanded{};
-  // commanded h-bridge duty cycles (range not verified against firmware docs)
+  /** @brief commanded h-bridge duty cycles (range not verified against firmware docs) */
   std::optional<Vector3> duty_cycles;
 };
 }  // namespace duatic::duadrive_sdk::v1

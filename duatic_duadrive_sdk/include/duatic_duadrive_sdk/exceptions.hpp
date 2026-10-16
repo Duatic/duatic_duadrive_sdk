@@ -32,18 +32,27 @@
 
 namespace duatic::duadrive_sdk
 {
+/**
+ * @brief invalid configuration or parameter, e.g. an unsupported value passed to the SDK
+ */
 class DuaDriveConfigurationError : public duatic::ethercat_interface::DeviceConfigurationError
 {
 public:
   using ethercat_interface::DeviceConfigurationError::DeviceConfigurationError;
 };
 
+/**
+ * @brief requested FSM transition is not possible
+ */
 class FSMTransitionError : public std::runtime_error
 {
 public:
   using std::runtime_error::runtime_error;
 };
 
+/**
+ * @brief access to the drive failed, e.g. failed SDO access or no reading available yet
+ */
 class DuaDriveAccessError : public std::runtime_error
 {
 public:

@@ -28,7 +28,7 @@
 #include <type_traits>
 #include <variant>
 
-#include "duatic_duadrive_sdk/v1/duadrive_configuration_interface.hpp"
+#include "duatic_duadrive_sdk/v1/detail/duadrive_configuration_interface_real.hpp"
 #include "duatic_duadrive_sdk/v1/sdo_compat.hpp"
 #include "duatic_duadrive_sdk/exceptions.hpp"
 #include "duatic_duadrive_sdk/v1/pdo.hpp"
@@ -145,44 +145,44 @@ static void write_filter_parameters_impl(ethercat_interface::EthercatDevice& dev
 }
 
 // model identification of the drive
-std::string DuaDriveConfigurationInterface::read_drive_model()
+std::string DuaDriveConfigurationInterfaceReal::read_drive_model()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<std::string>(od::Dsp402ModelId, 0), logger_, "drive model");
 }
-std::string DuaDriveConfigurationInterface::read_drive_type()
+std::string DuaDriveConfigurationInterfaceReal::read_drive_type()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<std::string>(od::DriveTypeId, 1), logger_, "drive type");
 }
 // unique serial number
-std::string DuaDriveConfigurationInterface::read_drive_serial_number()
+std::string DuaDriveConfigurationInterfaceReal::read_drive_serial_number()
 {
   // The serial number uses the custom string function
   return unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::HardwareSerialNumberId), logger_,
                          "drive serial number");
 }
 // user configurable name
-std::string DuaDriveConfigurationInterface::read_drive_name()
+std::string DuaDriveConfigurationInterfaceReal::read_drive_name()
 {
   return unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::DriveNameId), logger_, "drive name");
 }
-void DuaDriveConfigurationInterface::write_drive_name(const std::string& name)
+void DuaDriveConfigurationInterfaceReal::write_drive_name(const std::string& name)
 {
   throw_if_write_failed(sdo_compat::sdo_write_custom_string(*ethercat_device_, od::DriveNameId, name), logger_,
                         "drive name");
 }
 
 // Note these version information doesn't necessarly need to be super accurate :(d
-Version DuaDriveConfigurationInterface::read_bootloader_version()
+Version DuaDriveConfigurationInterfaceReal::read_bootloader_version()
 {
   return Version(unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::BootloaderVersionId),
                                  logger_, "bootloader version"));
 }
-Version DuaDriveConfigurationInterface::read_firmware_version()
+Version DuaDriveConfigurationInterfaceReal::read_firmware_version()
 {
   return Version(unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::FirmwareVersionId), logger_,
                                  "firmware version"));
 }
-FirmwareInfo DuaDriveConfigurationInterface::read_firmware_build_info()
+FirmwareInfo DuaDriveConfigurationInterfaceReal::read_firmware_build_info()
 {
   FirmwareInfo info;
   info.version = read_firmware_version();
@@ -197,7 +197,7 @@ FirmwareInfo DuaDriveConfigurationInterface::read_firmware_build_info()
   info.capabilities = std::bit_cast<FirmwareCapabilities>(capabilities_raw);
   return info;
 }
-SetupInfo DuaDriveConfigurationInterface::read_firmware_setup_info()
+SetupInfo DuaDriveConfigurationInterfaceReal::read_firmware_setup_info()
 {
   SetupInfo info;
 
@@ -215,7 +215,7 @@ SetupInfo DuaDriveConfigurationInterface::read_firmware_setup_info()
 
   return info;
 }
-BoardHardwareIdentification DuaDriveConfigurationInterface::read_hardware_identification()
+BoardHardwareIdentification DuaDriveConfigurationInterfaceReal::read_hardware_identification()
 {
   BoardHardwareIdentification info;
   info.id_logic_board = unwrap_or_throw(ethercat_device_->sdo_read<std::string>(od::DriveIdentificationInfoId, 0x06),
@@ -230,12 +230,12 @@ BoardHardwareIdentification DuaDriveConfigurationInterface::read_hardware_identi
 // actual configuration section
 
 // maximum current in [A]
-double DuaDriveConfigurationInterface::read_maximum_current()
+double DuaDriveConfigurationInterfaceReal::read_maximum_current()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<float>(od::Dsp402CurrentMaxId, 0), logger_, "maximum current") *
          pdo_conversion_factors::motor_current_scaling_inv;
 }
-void DuaDriveConfigurationInterface::write_maximum_current(const double maximum_current)
+void DuaDriveConfigurationInterfaceReal::write_maximum_current(const double maximum_current)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<float>(
                             static_cast<float>(maximum_current * pdo_conversion_factors::motor_current_scaling),
@@ -244,13 +244,13 @@ void DuaDriveConfigurationInterface::write_maximum_current(const double maximum_
 }
 
 // maximum current for freeze mode in [A]
-double DuaDriveConfigurationInterface::read_maximum_freeze_current()
+double DuaDriveConfigurationInterfaceReal::read_maximum_freeze_current()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<float>(od::MaximumFreezeCurrentId, 0), logger_,
                          "maximum freeze current") *
          pdo_conversion_factors::motor_current_scaling_inv;
 }
-void DuaDriveConfigurationInterface::write_maximum_freeze_current(const double maximum_freeze_current)
+void DuaDriveConfigurationInterfaceReal::write_maximum_freeze_current(const double maximum_freeze_current)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<float>(
                             static_cast<float>(maximum_freeze_current * pdo_conversion_factors::motor_current_scaling),
@@ -259,13 +259,13 @@ void DuaDriveConfigurationInterface::write_maximum_freeze_current(const double m
 }
 
 // maximum torque on joint side in [Nm] that the drive is allowed to produce
-double DuaDriveConfigurationInterface::read_maximum_joint_torque()
+double DuaDriveConfigurationInterfaceReal::read_maximum_joint_torque()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<float>(od::Dsp402JointTorqueMaxId, 0), logger_,
                          "maximum joint torque") *
          pdo_conversion_factors::joint_torque_scaling_inv;
 }
-void DuaDriveConfigurationInterface::write_maximum_joint_torque(const double maximum_joint_torque)
+void DuaDriveConfigurationInterfaceReal::write_maximum_joint_torque(const double maximum_joint_torque)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<float>(
                             static_cast<float>(maximum_joint_torque * pdo_conversion_factors::joint_torque_scaling),
@@ -274,13 +274,13 @@ void DuaDriveConfigurationInterface::write_maximum_joint_torque(const double max
 }
 
 // maximum allowed velocity of the motor in [rad/s]
-double DuaDriveConfigurationInterface::read_maximum_motor_velocity()
+double DuaDriveConfigurationInterfaceReal::read_maximum_motor_velocity()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<float>(od::Dsp402MotorVelocityMaxId, 0), logger_,
                          "maximum motor velocity") *
          pdo_conversion_factors::motor_velocity_scaling_inv;
 }
-void DuaDriveConfigurationInterface::write_maximum_motor_velocity(const double maximum_motor_velocity)
+void DuaDriveConfigurationInterfaceReal::write_maximum_motor_velocity(const double maximum_motor_velocity)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<float>(
                             static_cast<float>(maximum_motor_velocity * pdo_conversion_factors::motor_velocity_scaling),
@@ -289,7 +289,7 @@ void DuaDriveConfigurationInterface::write_maximum_motor_velocity(const double m
 }
 
 // direction - determine positive / negative turning direction
-Direction DuaDriveConfigurationInterface::read_direction()
+Direction DuaDriveConfigurationInterfaceReal::read_direction()
 {
   const int16_t raw =
       unwrap_or_throw(ethercat_device_->sdo_read<int16_t>(od::ControlDirectionId, 0), logger_, "direction");
@@ -300,7 +300,7 @@ Direction DuaDriveConfigurationInterface::read_direction()
   }
   return Direction::NA;
 }
-void DuaDriveConfigurationInterface::write_direction(const Direction direction)
+void DuaDriveConfigurationInterfaceReal::write_direction(const Direction direction)
 {
   if (direction == Direction::NA) {
     throw DuaDriveConfigurationError("Cannot write 'direction' - Direction::NA is not a valid direction");
@@ -310,7 +310,7 @@ void DuaDriveConfigurationInterface::write_direction(const Direction direction)
 }
 
 // soft position limits - point where the drive goes into error mode and freezes
-JointLimits DuaDriveConfigurationInterface::read_soft_position_limits()
+JointLimits DuaDriveConfigurationInterfaceReal::read_soft_position_limits()
 {
   const auto lower_limit = unwrap_or_throw(
       ethercat_device_->sdo_read<double>(od::Dsp402SoftJointPositionLimitId, od::Dsp402SoftJointPositionLimitSidMin),
@@ -321,7 +321,7 @@ JointLimits DuaDriveConfigurationInterface::read_soft_position_limits()
 
   return JointLimits{ .lower = lower_limit, .upper = upper_limit };
 }
-void DuaDriveConfigurationInterface::write_soft_position_limits(const JointLimits& limits)
+void DuaDriveConfigurationInterfaceReal::write_soft_position_limits(const JointLimits& limits)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<double>(limits.lower, od::Dsp402SoftJointPositionLimitId,
                                                             od::Dsp402SoftJointPositionLimitSidMin),
@@ -332,7 +332,7 @@ void DuaDriveConfigurationInterface::write_soft_position_limits(const JointLimit
 }
 
 // hard position limits - point where the drive goes into fatal mode
-JointLimits DuaDriveConfigurationInterface::read_hard_position_limits()
+JointLimits DuaDriveConfigurationInterfaceReal::read_hard_position_limits()
 {
   const auto lower_limit = unwrap_or_throw(
       ethercat_device_->sdo_read<double>(od::Dsp402HardJointPositionLimitId, od::Dsp402HardJointPositionLimitSidMin),
@@ -343,7 +343,7 @@ JointLimits DuaDriveConfigurationInterface::read_hard_position_limits()
 
   return JointLimits{ .lower = lower_limit, .upper = upper_limit };
 }
-void DuaDriveConfigurationInterface::write_hard_position_limits(const JointLimits& limits)
+void DuaDriveConfigurationInterfaceReal::write_hard_position_limits(const JointLimits& limits)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<double>(limits.lower, od::Dsp402HardJointPositionLimitId,
                                                             od::Dsp402HardJointPositionLimitSidMin),
@@ -354,7 +354,7 @@ void DuaDriveConfigurationInterface::write_hard_position_limits(const JointLimit
 }
 
 // error state behavior - what shall the drive do when it enters error state
-ErrorStateBehavior DuaDriveConfigurationInterface::read_error_state_behavior()
+ErrorStateBehavior DuaDriveConfigurationInterfaceReal::read_error_state_behavior()
 {
   const uint16_t val = unwrap_or_throw(ethercat_device_->sdo_read<uint16_t>(od::FSMErrorBehaviorId, 0), logger_,
                                        "fsm error state behavior");
@@ -365,7 +365,7 @@ ErrorStateBehavior DuaDriveConfigurationInterface::read_error_state_behavior()
   }
   throw DuaDriveConfigurationError("Invalid value for 'fsm error state behavior': " + std::to_string(val));
 }
-void DuaDriveConfigurationInterface::write_error_state_behavior(const ErrorStateBehavior error)
+void DuaDriveConfigurationInterfaceReal::write_error_state_behavior(const ErrorStateBehavior error)
 {
   const uint16_t val = static_cast<uint16_t>(error);
   throw_if_write_failed(ethercat_device_->sdo_write<uint16_t>(val, od::FSMErrorBehaviorId, 0), logger_,
@@ -373,7 +373,7 @@ void DuaDriveConfigurationInterface::write_error_state_behavior(const ErrorState
 }
 
 // state of the brake
-BrakeState DuaDriveConfigurationInterface::read_current_brake_state()
+BrakeState DuaDriveConfigurationInterfaceReal::read_current_brake_state()
 {
   const uint32_t val =
       unwrap_or_throw(ethercat_device_->sdo_read<uint32_t>(od::BrakeCurrentStateId, 0), logger_, "current brake state");
@@ -386,7 +386,7 @@ BrakeState DuaDriveConfigurationInterface::read_current_brake_state()
   }
   throw DuaDriveConfigurationError("Invalid value for 'current brake state': " + std::to_string(val));
 }
-void DuaDriveConfigurationInterface::write_target_brake_state(const BrakeState target_state)
+void DuaDriveConfigurationInterfaceReal::write_target_brake_state(const BrakeState target_state)
 {
   throw_if_write_failed(
       ethercat_device_->sdo_write<uint32_t>(static_cast<uint32_t>(target_state), od::BrakeTargetStateId, 0), logger_,
@@ -394,7 +394,7 @@ void DuaDriveConfigurationInterface::write_target_brake_state(const BrakeState t
 }
 
 // access gains for the different control modes
-PidGains DuaDriveConfigurationInterface::read_control_gains(const ControlMode& mode)
+PidGains DuaDriveConfigurationInterfaceReal::read_control_gains(const ControlMode& mode)
 {
   if (!control_mode_to_index.contains(mode)) {
     throw DuaDriveAccessError("ControlMode not found in OD lookup table");
@@ -414,7 +414,7 @@ PidGains DuaDriveConfigurationInterface::read_control_gains(const ControlMode& m
 
   return PidGains{ .p = p, .i = i, .d = d };
 }
-void DuaDriveConfigurationInterface::write_control_gains(const ControlMode& mode, const PidGains& gains)
+void DuaDriveConfigurationInterfaceReal::write_control_gains(const ControlMode& mode, const PidGains& gains)
 {
   if (!control_mode_to_index.contains(mode)) {
     throw DuaDriveAccessError("ControlMode not found in OD lookup table");
@@ -439,18 +439,18 @@ void DuaDriveConfigurationInterface::write_control_gains(const ControlMode& mode
 }
 
 // write the currently active configuration to flash
-bool DuaDriveConfigurationInterface::write_configuration_to_flash()
+bool DuaDriveConfigurationInterfaceReal::write_configuration_to_flash()
 {
   return ethercat_device_->sdo_write<uint16_t>(od::WriteConfigurationToFlash, od::FlashWriteConfigurationId, 0).success;
 }
 
 // maximum value of the current controller integrator [A]
-double DuaDriveConfigurationInterface::read_maximum_current_integrator()
+double DuaDriveConfigurationInterfaceReal::read_maximum_current_integrator()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<float>(od::CurrentIntegratorSaturationId, 0), logger_,
                          "maximum current integrator");
 }
-void DuaDriveConfigurationInterface::write_maximum_current_integrator(const double maximum_integrator)
+void DuaDriveConfigurationInterfaceReal::write_maximum_current_integrator(const double maximum_integrator)
 {
   throw_if_write_failed(
       ethercat_device_->sdo_write<float>(static_cast<float>(maximum_integrator), od::CurrentIntegratorSaturationId, 0),
@@ -459,31 +459,31 @@ void DuaDriveConfigurationInterface::write_maximum_current_integrator(const doub
 
 // maximum value of any integrator that corresponds to a physical torque [Nm]
 // used in almost all modes apart from Current and JointTorque
-double DuaDriveConfigurationInterface::read_maximum_torque_integrator()
+double DuaDriveConfigurationInterfaceReal::read_maximum_torque_integrator()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<float>(od::JointTorqueIntegratorSaturationId, 0), logger_,
                          "maximum torque integrator");
 }
-void DuaDriveConfigurationInterface::write_maximum_torque_integrator(const double maximum_integrator)
+void DuaDriveConfigurationInterfaceReal::write_maximum_torque_integrator(const double maximum_integrator)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<float>(static_cast<float>(maximum_integrator),
                                                            od::JointTorqueIntegratorSaturationId, 0),
                         logger_, "maximum torque integrator");
 }
 
-double DuaDriveConfigurationInterface::read_gearbox_ratio()
+double DuaDriveConfigurationInterfaceReal::read_gearbox_ratio()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<float>(od::GearboxRatioId, 0), logger_, "gearbox ratio");
 }
 
 // integrated fan configuration
-void DuaDriveConfigurationInterface::write_fan_mode(const FanMode mode)
+void DuaDriveConfigurationInterfaceReal::write_fan_mode(const FanMode mode)
 {
   throw_if_write_failed(
       ethercat_device_->sdo_write<uint32_t>(static_cast<uint32_t>(mode), od::ControlFanId, od::ControlFanSidMode),
       logger_, "fan mode");
 }
-FanMode DuaDriveConfigurationInterface::read_fan_mode()
+FanMode DuaDriveConfigurationInterfaceReal::read_fan_mode()
 {
   const uint32_t val = unwrap_or_throw(ethercat_device_->sdo_read<uint32_t>(od::ControlFanId, od::ControlFanSidMode),
                                        logger_, "fan mode");
@@ -498,20 +498,21 @@ FanMode DuaDriveConfigurationInterface::read_fan_mode()
 }
 
 // target intensity in manual mode
-void DuaDriveConfigurationInterface::write_fan_manual_intensity(const uint32_t intensity)
+void DuaDriveConfigurationInterfaceReal::write_fan_manual_intensity(const uint32_t intensity)
 {
   throw_if_write_failed(ethercat_device_->sdo_write<uint32_t>(static_cast<uint32_t>(intensity), od::ControlFanId,
                                                               od::ControlFanSidIntensity),
                         logger_, "fan intensity");
 }
-uint32_t DuaDriveConfigurationInterface::read_fan_manual_intensity()
+uint32_t DuaDriveConfigurationInterfaceReal::read_fan_manual_intensity()
 {
   return unwrap_or_throw(ethercat_device_->sdo_read<uint32_t>(od::ControlFanId, od::ControlFanSidIntensity), logger_,
                          "fan intensity");
 }
 
 // range in auto mode for selecting intensity
-void DuaDriveConfigurationInterface::write_fan_auto_range(const float lower_temperature, const float upper_temperature)
+void DuaDriveConfigurationInterfaceReal::write_fan_auto_range(const float lower_temperature,
+                                                              const float upper_temperature)
 {
   throw_if_write_failed(
       ethercat_device_->sdo_write<float>(lower_temperature, od::ControlFanId, od::ControlFanSidLowerTemperature),
@@ -520,7 +521,7 @@ void DuaDriveConfigurationInterface::write_fan_auto_range(const float lower_temp
       ethercat_device_->sdo_write<float>(upper_temperature, od::ControlFanId, od::ControlFanSidUpperTemperature),
       logger_, "fan upper temperature");
 }
-std::pair<float, float> DuaDriveConfigurationInterface::read_fan_auto_range()
+std::pair<float, float> DuaDriveConfigurationInterfaceReal::read_fan_auto_range()
 {
   const auto lower_temperature =
       unwrap_or_throw(ethercat_device_->sdo_read<float>(od::ControlFanId, od::ControlFanSidLowerTemperature), logger_,
@@ -533,28 +534,28 @@ std::pair<float, float> DuaDriveConfigurationInterface::read_fan_auto_range()
 }
 
 // Joint velocity used for acceleration estimation.
-FilterParameters DuaDriveConfigurationInterface::read_joint_velocity_for_acceleration_filter_parameters()
+FilterParameters DuaDriveConfigurationInterfaceReal::read_joint_velocity_for_acceleration_filter_parameters()
 {
   return read_filter_parameters_impl(*ethercat_device_, logger_, kJointVelocityForAccelerationFilterLocation);
 }
-void DuaDriveConfigurationInterface::write_joint_velocity_for_acceleration_filter_parameters(
+void DuaDriveConfigurationInterfaceReal::write_joint_velocity_for_acceleration_filter_parameters(
     const FilterParameters& params)
 {
   write_filter_parameters_impl(*ethercat_device_, logger_, kJointVelocityForAccelerationFilterLocation, params);
 }
 
 // Joint acceleration.
-FilterParameters DuaDriveConfigurationInterface::read_joint_acceleration_filter_parameters()
+FilterParameters DuaDriveConfigurationInterfaceReal::read_joint_acceleration_filter_parameters()
 {
   return read_filter_parameters_impl(*ethercat_device_, logger_, kJointAccelerationFilterLocation);
 }
-void DuaDriveConfigurationInterface::write_joint_acceleration_filter_parameters(const FilterParameters& params)
+void DuaDriveConfigurationInterfaceReal::write_joint_acceleration_filter_parameters(const FilterParameters& params)
 {
   write_filter_parameters_impl(*ethercat_device_, logger_, kJointAccelerationFilterLocation, params);
 }
 
 // Direct-drive motor/joint encoder alpha filters.
-MotorJointFilterParameters DuaDriveConfigurationInterface::read_motor_joint_filter_parameters()
+MotorJointFilterParameters DuaDriveConfigurationInterfaceReal::read_motor_joint_filter_parameters()
 {
   const uint32_t raw_type = unwrap_or_throw(
       ethercat_device_->sdo_read<uint32_t>(od::FilterDirectDriveEncodersId, od::FilterDirectDriveEncodersSidFilterType),
@@ -586,7 +587,7 @@ MotorJointFilterParameters DuaDriveConfigurationInterface::read_motor_joint_filt
   throw DuaDriveConfigurationError("Invalid value for 'filter type': " + std::to_string(raw_type));
 }
 
-void DuaDriveConfigurationInterface::write_motor_joint_filter_parameters(const MotorJointFilterParameters& params)
+void DuaDriveConfigurationInterfaceReal::write_motor_joint_filter_parameters(const MotorJointFilterParameters& params)
 {
   bool success = true;
   std::visit(

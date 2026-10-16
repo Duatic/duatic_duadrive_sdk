@@ -102,7 +102,7 @@ bool DuaDriveConfiguration::operator!=(const DuaDriveConfiguration& other) const
   return !(*this == other);
 }
 
-DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterface& interface)
+DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterfaceBase& interface)
 {
   DuaDriveConfiguration configuration;
 
@@ -138,7 +138,8 @@ DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterfa
   return configuration;
 }
 
-void write_configuration_to_drive(DuaDriveConfigurationInterface& interface, const DuaDriveConfiguration& configuration)
+void write_configuration_to_drive(DuaDriveConfigurationInterfaceBase& interface,
+                                  const DuaDriveConfiguration& configuration)
 {
   interface.write_drive_name(configuration.drive_name);
 

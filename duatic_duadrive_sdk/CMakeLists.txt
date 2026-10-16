@@ -13,9 +13,11 @@ find_package(duatic_message_logger REQUIRED)
 
 # Library for old duadrive hardware (v1)
 add_library(duatic_duadrive_sdk_v1
-  src/v1/duadrive.cpp
+  src/v1/detail/duadrive_real.cpp
+  src/v1/detail/duadrive_mock.cpp
   src/v1/statusword.cpp
-  src/v1/duadrive_configuration_interface.cpp
+  src/v1/detail/duadrive_configuration_interface_real.cpp
+  src/v1/detail/duadrive_configuration_interface_mock.cpp
   src/v1/duadrive_configuration.cpp
 )
 add_library(duatic_duadrive_sdk::duatic_duadrive_sdk_v1 ALIAS duatic_duadrive_sdk_v1)
@@ -77,6 +79,16 @@ if(BUILD_TESTING)
   target_link_libraries(test_configuration_comparison duatic_duadrive_sdk_v1)
   ament_add_gtest(test_units test/v1/units_test.cpp)
   target_link_libraries(test_units duatic_duadrive_sdk_v1)
+
+  ament_add_gtest(test_command_visit test/v1/command_visit_test.cpp)
+  target_link_libraries(test_command_visit duatic_duadrive_sdk_v1)
+
+  ament_add_gtest(test_duadrive_mock test/v1/detail/duadrive_mock_test.cpp)
+  target_link_libraries(test_duadrive_mock duatic_duadrive_sdk_v1)
+
+  ament_add_gtest(test_duadrive_configuration_interface_mock
+    test/v1/detail/duadrive_configuration_interface_mock_test.cpp)
+  target_link_libraries(test_duadrive_configuration_interface_mock duatic_duadrive_sdk_v1)
 endif()
 
 ament_export_include_directories(

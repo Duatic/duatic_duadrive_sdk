@@ -39,17 +39,29 @@ namespace duatic::duadrive_sdk::v1
  */
 enum class FSMState : uint8_t
 {
+  /** @brief calibration of the drive, entered from Configure */
   Calibrate = 4,
+  /** @brief boot after power up - the drive transitions on its own */
   ColdStart = 1,
+  /** @brief configuration state - Calibrate and Standby are entered from here */
   Configure = 3,
+  /** @brief staged commands are executed */
   ControlOp = 7,
+  /** @brief SDK only - the drive is not reachable */
   DeviceMissing = 11,
+  /** @brief recoverable - leave by requesting Standby or MotorOp */
   Error = 8,
+  /** @brief can only be left by rebooting the drive */
   Fatal = 9,
+  /** @brief motor operation - intermediate state between Standby and ControlOp */
   MotorOp = 6,
+  /** @brief preparation of MotorOp - the drive transitions to MotorOp on its own */
   MotorPreOp = 10,
+  /** @brief no / unknown state */
   NA = 0,
+  /** @brief idle state between Configure and MotorOp */
   Standby = 5,
+  /** @brief restart after a warm reset - the drive transitions on its own */
   WarmStart = 2
 };
 
@@ -90,6 +102,12 @@ inline std::ostream& operator<<(std::ostream& os, const FSMState& state)
   return os << to_string(state);
 }
 
+/**
+ * @brief convert a raw state id into a FSMState
+ * @param value - the raw state id
+ * @return the FSMState
+ * @throws std::invalid_argument if \a value is no valid FSMState
+ */
 inline FSMState to_FSMState(uint8_t value)
 {
   switch (value) {
@@ -122,6 +140,9 @@ inline FSMState to_FSMState(uint8_t value)
   }
 }
 
+/**
+ * @brief control words that request a transition of the drive statemachine
+ */
 enum class ControlWord : uint16_t
 {
   NA = 0x00,
@@ -178,6 +199,13 @@ inline std::ostream& operator<<(std::ostream& os, const ControlWord& cw)
   return os << to_string(cw);
 }
 
+/**
+ * @brief determine the control word for the next step from \a current_state towards \a goal_state
+ * @param current_state - the current state of the drive
+ * @param goal_state - the desired state
+ * @return ControlWord::NA if nothing has to be sent (goal NA, already reached or the drive transitions on its own)
+ * @throws FSMTransitionError if there is no transition from \a current_state towards \a goal_state
+ */
 inline ControlWord determine_control_word(const FSMState& current_state, const FSMState& goal_state)
 {
   using ST = std::unordered_map<FSMState, ControlWord>;

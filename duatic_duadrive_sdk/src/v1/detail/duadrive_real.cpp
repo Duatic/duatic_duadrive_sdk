@@ -24,14 +24,14 @@
 
 #include <thread>
 
-#include "duatic_duadrive_sdk/v1/duadrive.hpp"
+#include "duatic_duadrive_sdk/v1/detail/duadrive_real.hpp"
 #include "duatic_duadrive_sdk/v1/object_dictionary_static.hpp"
 #include "duatic_duadrive_sdk/exceptions.hpp"
 #include "duatic_duadrive_sdk/v1/timestamp.hpp"
 namespace duatic::duadrive_sdk::v1
 {
 
-void DuaDrive::on_startup()
+void DuaDriveReal::on_startup()
 {
   // Now we have the information ready about bus id + device name and we can properly setup a named logger
   logger_ = message_logger::get_logger_with_default_sink("DuaDrive_" +
@@ -39,7 +39,7 @@ void DuaDrive::on_startup()
 
   configure_pdo(rx_pdo_type_, tx_pdo_type_);
 }
-void DuaDrive::on_pre_shutdown()
+void DuaDriveReal::on_pre_shutdown()
 {
   // At shutdown enforce to drive to go into StandyBy state and engage the brakes
   // NOTE: this hook is invoked from within EthercatBus::shutdown() which might be called from a destructor
@@ -64,7 +64,7 @@ void DuaDrive::on_pre_shutdown()
   }
   logging::info(logger_) << "Shutdown finished";
 }
-void DuaDrive::on_post_shutdown()
+void DuaDriveReal::on_post_shutdown()
 {
   // PDO communication is not available anymore - drop all state that refers to it so that stale data is not reported
   // and a potential bus restart starts from a clean state
@@ -72,11 +72,11 @@ void DuaDrive::on_post_shutdown()
   last_reading_.reset();
   drive_clock_epoch_.reset();
 }
-void DuaDrive::on_pdo_configured()
+void DuaDriveReal::on_pdo_configured()
 {
   pdo_configured_ = true;
 }
-void DuaDrive::configure_pdo([[maybe_unused]] const RxPdoType rx_pdo_type, const TxPdoType tx_pdo_type)
+void DuaDriveReal::configure_pdo([[maybe_unused]] const RxPdoType rx_pdo_type, const TxPdoType tx_pdo_type)
 {
   // We currently only have single rx_pdo
   if (!ethercat_device_->sdo_write<uint32_t>(get_pdo_module_id(tx_pdo_type), od::SwitchPDOID, od::SwitchPDOSID)) {
@@ -84,7 +84,7 @@ void DuaDrive::configure_pdo([[maybe_unused]] const RxPdoType rx_pdo_type, const
   }
 }
 
-void DuaDrive::sync_read()
+void DuaDriveReal::sync_read()
 {
   // read only makes sense when the pdo communciation is up and running
   if (!pdo_configured_) {
@@ -97,7 +97,7 @@ void DuaDrive::sync_read()
   }
   last_reading_ = new_reading;
 }
-void DuaDrive::sync_write()
+void DuaDriveReal::sync_write()
 {
   // write only makes sense when the pdo communciation is up and running
   if (!pdo_configured_ || !last_reading_) {
@@ -118,7 +118,7 @@ void DuaDrive::sync_write()
 
   ethercat_device_->set_rx_pdo<RxPdoA>(rx_pdo);
 }
-Reading DuaDrive::create_reading()
+Reading DuaDriveReal::create_reading()
 {
   // This is the point in time when the actual reading of the pdo was performed
   // which is almost as good as it gets timestamp wise
@@ -151,11 +151,11 @@ Reading DuaDrive::create_reading()
   }
 }
 
-void DuaDrive::set_fsm_goal_state(const FSMState& goal_state)
+void DuaDriveReal::set_fsm_goal_state(const FSMState& goal_state)
 {
   goal_fsm_state_ = goal_state;
 }
-bool DuaDrive::fsm_goal_state_reached() const
+bool DuaDriveReal::fsm_goal_state_reached() const
 {
   if (!last_reading_) {
     return false;
@@ -163,7 +163,7 @@ bool DuaDrive::fsm_goal_state_reached() const
   return last_reading_->status_word.get_fsm_state() == goal_fsm_state_;
 }
 
-Statusword DuaDrive::read_status_word()
+Statusword DuaDriveReal::read_status_word()
 {
   const auto raw = ethercat_device_->sdo_read<uint32_t>(od::Dsp402StatusWordId, 0);
   if (!raw) {
@@ -172,12 +172,12 @@ Statusword DuaDrive::read_status_word()
   return Statusword(raw.value(), Clock::now());
 }
 
-void DuaDrive::stage_command(const Command& cmd)
+void DuaDriveReal::stage_command(const Command& cmd)
 {
   last_staged_command_ = cmd;
 }
-bool DuaDrive::wait_until_goal_state_reached(const std::chrono::milliseconds wait_time,
-                                             const std::chrono::milliseconds check_interval)
+bool DuaDriveReal::wait_until_goal_state_reached(const std::chrono::milliseconds wait_time,
+                                                 const std::chrono::milliseconds check_interval)
 {
   const auto start_time = Clock::now();
   while (Clock::now() - start_time < wait_time) {

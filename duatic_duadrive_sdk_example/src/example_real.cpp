@@ -46,7 +46,7 @@ int main(int argc, char** argv)
   // Register ctrl+c handler
   std::signal(SIGINT, handle_sigint);
 
-  cxxopts::Options options("example", "Usage example for the duatic_duadrive_sdk");
+  cxxopts::Options options("example_real", "Usage example for the duatic_duadrive_sdk with a real drive");
   // clang-format off
     options.add_options()
         ("b,bus", "Ethercat Bus", cxxopts::value<std::string>()->default_value("eth0"))
@@ -89,7 +89,7 @@ int main(int argc, char** argv)
   }
 
   // Now we can claim a specific device id as a duadrive with certain parameters
-  DuaDrive drive(bus->acquire_device(device_id), RxPdoType::A, TxPdoType::C);
+  DuaDriveReal drive(bus->acquire_device(device_id), RxPdoType::A, TxPdoType::C);
 
   // We can now perform SDO access to the device
   const auto drive_type = drive.configuration_interface().read_drive_type();

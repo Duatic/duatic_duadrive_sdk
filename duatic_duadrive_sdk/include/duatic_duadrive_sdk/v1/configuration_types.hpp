@@ -56,6 +56,9 @@ struct JointLimits
   }
 };
 
+/**
+ * @brief optional features the firmware was built with (one bit each)
+ */
 struct FirmwareCapabilities
 {
   uint32_t experimental : 1;
@@ -120,13 +123,22 @@ enum class ErrorStateBehavior
   Disable = 1
 };
 
+/**
+ * @brief state of the motor brake
+ */
 enum class BrakeState
 {
+  /** @brief brake applied */
   Engaged = 0,
+  /** @brief brake coil fully energized to release the brake */
   Excited = 1,
+  /** @brief brake kept released with reduced current - switch to it after Excited */
   Holding = 2
 };
 
+/**
+ * @brief gains of a PID controller
+ */
 struct PidGains
 {
   double p;
@@ -145,7 +157,7 @@ struct PidGains
 
 /**
  * @brief maps each ControlMode that has a PID-gains SDO entry onto its object dictionary index.
- * Used by DuaDriveConfigurationInterface::read_control_gains()/write_control_gains(). ControlMode
+ * Used by DuaDriveConfigurationInterfaceReal::read_control_gains()/write_control_gains(). ControlMode
  * values not present here (Disable, Freeze, TimingBenchmark, NA) have no gains and throw
  * DuaDriveAccessError if queried.
  */
@@ -162,16 +174,21 @@ inline const std::unordered_map<ControlMode, ethercat_interface::SDOIndex> contr
   { ControlMode::JointPositionVelocityTorquePidGains, od::GainsJointPositionVelocityTorquePidGainsCtrlId }
 };
 
+/**
+ * @brief operation mode of the integrated fan
+ */
 enum class FanMode : uint32_t
 {
   Off = 0,
+  /** @brief intensity scales with the temperature, see write_fan_auto_range() */
   Auto = 1,
+  /** @brief fixed intensity, see write_fan_manual_intensity() */
   Manual = 2
 };
 
 /**
  * @brief Selects a filter to be disabled. Carries no data - passing this to one of
- * DuaDriveConfigurationInterface's write_*_filter_parameters() methods is what selects "disabled"
+ * DuaDriveConfigurationInterfaceReal's write_*_filter_parameters() methods is what selects "disabled"
  * rather than a special-cased enum value.
  */
 struct DisableFilterParameters
@@ -180,7 +197,7 @@ struct DisableFilterParameters
 
 /**
  * @brief Kalman-filter tuning parameters, for
- * DuaDriveConfigurationInterface::write_joint_velocity_for_acceleration_filter_parameters()/
+ * DuaDriveConfigurationInterfaceReal::write_joint_velocity_for_acceleration_filter_parameters()/
  * write_joint_acceleration_filter_parameters(). Not applicable to the direct-drive motor/joint
  * encoder filters - see EncoderAlphaFilterParameters instead.
  */
@@ -237,6 +254,12 @@ inline std::string to_string(Direction d)
   }
 }
 
+/**
+ * @brief parse a Direction from its name
+ * @param name - the name as returned by to_string()
+ * @return the parsed Direction
+ * @throws std::invalid_argument if \a name is no valid Direction
+ */
 inline Direction direction_from_string(const std::string& name)
 {
   if (name == "CW") {
@@ -266,6 +289,12 @@ inline std::string to_string(ErrorStateBehavior e)
   }
 }
 
+/**
+ * @brief parse an ErrorStateBehavior from its name
+ * @param name - the name as returned by to_string()
+ * @return the parsed ErrorStateBehavior
+ * @throws std::invalid_argument if \a name is no valid ErrorStateBehavior
+ */
 inline ErrorStateBehavior error_state_behavior_from_string(const std::string& name)
 {
   if (name == "Freeze") {
@@ -295,6 +324,12 @@ inline std::string to_string(FanMode m)
   }
 }
 
+/**
+ * @brief parse a FanMode from its name
+ * @param name - the name as returned by to_string()
+ * @return the parsed FanMode
+ * @throws std::invalid_argument if \a name is no valid FanMode
+ */
 inline FanMode fan_mode_from_string(const std::string& name)
 {
   if (name == "Off") {

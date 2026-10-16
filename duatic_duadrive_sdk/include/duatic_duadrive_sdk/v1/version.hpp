@@ -34,6 +34,9 @@
 namespace duatic::duadrive_sdk::v1
 {
 
+/**
+ * @brief major.minor.patch version, e.g. of the drive firmware
+ */
 struct Version
 {
   uint8_t major;
@@ -44,6 +47,11 @@ struct Version
   {
   }
 
+  /**
+   * @brief parse a "major.minor.patch" string
+   * @param str - the version string
+   * @throws std::invalid_argument if \a str is not a valid version string
+   */
   explicit Version(std::string_view str)
   {
     uint16_t parts[3]{};
@@ -61,6 +69,10 @@ struct Version
     minor = parts[1];
     patch = static_cast<uint8_t>(parts[2]);
   }
+  /**
+   * @brief unpack from the packed representation, see to_int()
+   * @param ver - the packed version
+   */
   explicit Version(uint32_t ver)
   {
     major = static_cast<uint8_t>((ver & 0xFF000000) >> 24);
@@ -77,6 +89,10 @@ struct Version
     return to_int() > o.to_int();
   }
 
+  /**
+   * @brief packed representation: major [31:24], minor [23:8], patch [7:0]
+   * @return the packed version
+   */
   constexpr uint32_t to_int() const
   {
     return static_cast<uint32_t>(major) << 24 | static_cast<uint32_t>(minor) << 8 | static_cast<uint32_t>(patch);

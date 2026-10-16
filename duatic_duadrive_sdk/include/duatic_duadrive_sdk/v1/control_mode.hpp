@@ -32,6 +32,9 @@
 namespace duatic::duadrive_sdk::v1
 {
 
+/**
+ * @brief control modes of the drive, selected by the type of the staged Command
+ */
 enum class ControlMode : uint8_t
 {
   Current = 3,
@@ -91,6 +94,12 @@ inline std::ostream& operator<<(std::ostream& os, const ControlMode& mode)
   return os;
 }
 
+/**
+ * @brief parse a ControlMode from its name
+ * @param name - the name as returned by to_string()
+ * @return the parsed ControlMode
+ * @throws std::invalid_argument if \a name is no valid ControlMode
+ */
 inline ControlMode control_mode_from_string(const std::string& name)
 {
   if (name == "Current") {
@@ -125,6 +134,12 @@ inline ControlMode control_mode_from_string(const std::string& name)
   throw std::invalid_argument("Invalid ControlMode name");
 }
 
+/**
+ * @brief convert a raw control mode id into a ControlMode
+ * @param value - the raw control mode id
+ * @return the ControlMode
+ * @throws std::invalid_argument if \a value is no valid ControlMode
+ */
 inline constexpr ControlMode to_control_mode(uint8_t value)
 {
   switch (value) {

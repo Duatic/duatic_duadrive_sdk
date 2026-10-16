@@ -31,6 +31,11 @@ namespace duatic::duadrive_sdk::math
 {
 /**
  * @brief is_close - check if two numbers are within the given range
+ * @param a - first number
+ * @param b - second number, the reference for the relative tolerance
+ * @param rtol - relative tolerance
+ * @param atol - absolute tolerance
+ * @return true if |a - b| <= atol + rtol * |b|
  */
 template <std::floating_point T>
 bool is_close(const T a, const T b, const T rtol = T(1e-05), const T atol = T(1e-08))

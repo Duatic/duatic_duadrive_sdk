@@ -30,7 +30,7 @@
 
 #include "duatic_duadrive_sdk/v1/configuration_types.hpp"
 #include "duatic_duadrive_sdk/v1/control_mode.hpp"
-#include "duatic_duadrive_sdk/v1/duadrive_configuration_interface.hpp"
+#include "duatic_duadrive_sdk/v1/duadrive_configuration_interface_base.hpp"
 
 namespace duatic::duadrive_sdk::v1
 {
@@ -39,60 +39,63 @@ namespace duatic::duadrive_sdk::v1
  */
 struct DuaDriveConfiguration
 {
-  // user configurable name
+  /** @brief user configurable name */
   std::string drive_name{};
 
-  // maximum current in [A]
+  /** @brief maximum current in [A] */
   double maximum_current{};
 
-  // maximum current for freeze mode in [A]
+  /** @brief maximum current for freeze mode in [A] */
   double maximum_freeze_current{};
 
-  // maximum torque on joint side in [Nm] that the drive is allowed to produce
+  /** @brief maximum torque on joint side in [Nm] that the drive is allowed to produce */
   double maximum_joint_torque{};
 
-  // maximum value of the current controller integrator [A]
+  /** @brief maximum value of the current controller integrator [A] */
   double maximum_current_integrator{};
 
-  // maximum value of any integrator that corresponds to a physical torque [Nm]
-  // used in almost all modes apart from Current and JointTorque
+  /**
+   * @brief maximum value of any integrator that corresponds to a physical torque [Nm]
+   * used in almost all modes apart from Current and JointTorque
+   */
   double maximum_torque_integrator{};
 
-  // maximum allowed velocity of the motor in [rad/s]
+  /** @brief maximum allowed velocity of the motor in [rad/s] */
   double maximum_motor_velocity{};
 
-  // direction - determine positive / negative turning direction
+  /** @brief direction - determine positive / negative turning direction */
   Direction direction{ Direction::NA };
 
-  // soft position limits - point where the drive goes into error mode and freezes
+  /** @brief soft position limits - point where the drive goes into error mode and freezes */
   JointLimits soft_position_limits{};
 
-  // hard position limits - point where the drive goes into fatal mode
+  /** @brief hard position limits - point where the drive goes into fatal mode */
   JointLimits hard_position_limits{};
 
-  // error state behavior - what shall the drive do when it enters error state
+  /** @brief error state behavior - what shall the drive do when it enters error state */
   ErrorStateBehavior error_state_behavior{ ErrorStateBehavior::Freeze };
 
-  // per-control-mode PID gains
+  /** @brief per-control-mode PID gains */
   std::map<ControlMode, PidGains> control_gains;
 
-  // integrated fan configuration
+  /** @brief integrated fan configuration */
   FanMode fan_mode{ FanMode::Auto };
 
-  // target intensity in manual mode
+  /** @brief target intensity in manual mode */
   uint32_t fan_manual_intensity{};
 
-  // range in auto mode for selecting intensity
+  /** @brief lower end of the temperature range over which FanMode::Auto scales the fan intensity [°C] */
   float fan_auto_range_lower_temperature{};
+  /** @brief upper end of the temperature range over which FanMode::Auto scales the fan intensity [°C] */
   float fan_auto_range_upper_temperature{};
 
-  // Direct-drive motor/joint encoder alpha filters.
+  /** @brief Direct-drive motor/joint encoder alpha filters. */
   MotorJointFilterParameters motor_joint_filter_parameters;
 
-  // Joint velocity used for acceleration estimation.
+  /** @brief Joint velocity used for acceleration estimation. */
   FilterParameters joint_velocity_for_acceleration_filter_parameters;
 
-  // Joint acceleration.
+  /** @brief Joint acceleration. */
   FilterParameters joint_acceleration_filter_parameters;
 
   bool operator==(const DuaDriveConfiguration& other) const;
@@ -103,20 +106,20 @@ struct DuaDriveConfiguration
  * @brief read_configuration_from_drive - read the full drive configuration via SDO calls
  * @param interface - configuration interface of the drive to read from
  * @return a DuaDriveConfiguration populated from the drive's current configuration
- * @throws propagates whatever the underlying DuaDriveConfigurationInterface read_*() calls throw
+ * @throws propagates whatever the underlying DuaDriveConfigurationInterfaceBase read_*() calls throw
  */
-DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterface& interface);
+DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterfaceBase& interface);
 
 /**
  * @brief write_configuration_to_drive - write a full drive configuration via SDO calls
+ * @param interface - configuration interface of the drive to write to
+ * @param configuration - the configuration to apply
+ * @throws propagates whatever the underlying DuaDriveConfigurationInterfaceBase write_*() calls throw
  * @note the configuration is written field by field and is not atomic - in case of an error the drive might be left
  * with a partially applied configuration
  * @note the configuration is only applied to the drive's RAM. Call
- * DuaDriveConfigurationInterface::write_configuration_to_flash() to persist it
- * @param interface - configuration interface of the drive to write to
- * @param configuration - the configuration to apply
- * @throws propagates whatever the underlying DuaDriveConfigurationInterface write_*() calls throw
+ * DuaDriveConfigurationInterfaceBase::write_configuration_to_flash() to persist it
  */
-void write_configuration_to_drive(DuaDriveConfigurationInterface& interface,
+void write_configuration_to_drive(DuaDriveConfigurationInterfaceBase& interface,
                                   const DuaDriveConfiguration& configuration);
 }  // namespace duatic::duadrive_sdk::v1
