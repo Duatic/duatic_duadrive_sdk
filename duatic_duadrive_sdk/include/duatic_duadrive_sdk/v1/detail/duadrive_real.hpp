@@ -23,6 +23,7 @@
  */
 
 #pragma once
+#include <atomic>
 #include <memory>
 
 #include <duatic_message_logger/log.hpp>
@@ -51,7 +52,8 @@ namespace duatic::duadrive_sdk::v1
  *
  * @note all public functions are intended to be called from the same (application) thread. The bus lifecycle hooks
  * (startup / pdo configured / shutdown) are executed on the thread that calls bus->startup() / bus->shutdown() (e.g.
- * the thread stopping or destroying the executor).
+ * the thread stopping or destroying the executor). The shutdown hooks reset the latest reading and stage a new goal
+ * state, so shut down the bus from the application thread or stop calling the drive's functions before doing so.
  * @note configuration_interface() performs blocking SDO calls and must not be used from a realtime loop
  * @note write application code against DuaDriveBase so DuaDriveMock or a simulation can be substituted; only the
  * real-hardware-only escape hatches (get_ethercat_device()/get_ethercat_device_info()) require DuaDriveReal
@@ -187,7 +189,10 @@ private:
   FSMState goal_fsm_state_{ FSMState::NA };
   Command last_staged_command_{ DisableCommand{} };
   std::optional<Reading> last_reading_;
-  bool pdo_configured_{ false };
+  // written by the bus lifecycle hooks, read by the application thread
+  std::atomic<bool> pdo_configured_{ false };
+  // sync_read() warns once per period without configured PDOs
+  bool pdo_not_configured_warned_{ false };
   // host steady_clock time point corresponding to drive clock tick 0, established from the first reading
   // that carries a drive_time_stamp
   std::optional<TimeStamp> drive_clock_epoch_;

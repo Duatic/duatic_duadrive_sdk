@@ -38,14 +38,16 @@ namespace duatic::duadrive_sdk::v1
  *
  * Intended for developing and testing application code without a drive. It is deliberately *not* a simulation of a
  * drive
- *  - sync_write() immediately makes the requested FSM goal state the current state - no intermediate states, no
- *    timing, no errors.
+ *  - like DuaDriveReal, sync_write() does nothing before the first sync_read().
+ *  - sync_write() immediately makes the requested FSM goal state the current state if determine_control_word()
+ *    yields a control word towards it - no intermediate states, no timing. States the real drive waits in (e.g.
+ *    Error with goal ControlOp, Fatal) are kept.
  *  - sync_write() mirrors the staged command's setpoints into the *_commanded fields and into the matching measured
  *    fields of the reading, depending on the control mode (like the ros2control DuaDriveInterfaceMock):
  *    Freeze/Disable/TimingBenchmark leave the measured values unchanged, JointVelocity/MotorVelocity integrate the
  *    position from the velocity over the time since the previous sync_write(), all others copy the setpoints.
  *  - sync_read() publishes the mock's reading, so has_reading() becomes true after the first sync_read().
- *  - wait_until_goal_state_reached() performs one sync_write() + sync_read() and does not block.
+ *  - wait_until_goal_state_reached() performs one sync_read() + sync_write() + sync_read() and does not block.
  * The configuration is backed by a plain DuaDriveConfigurationInterfaceMock.
  */
 class DuaDriveMock final : public DuaDriveBase

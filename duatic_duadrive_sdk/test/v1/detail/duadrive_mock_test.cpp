@@ -100,6 +100,7 @@ TEST(DuaDriveMock, WorksWithCodeWrittenAgainstDuaDriveBase)
 TEST(DuaDriveMock, CommandIsMirroredIntoCommandedAndMeasuredValues)
 {
   DuaDriveMock mock(FSMState::ControlOp);
+  mock.sync_read();
 
   mock.stage_command(JointPositionVelocityTorqueCommand(1.5, 2.0f, 3.0f));
   mock.sync_write();
@@ -128,6 +129,7 @@ TEST(DuaDriveMock, CommandIsMirroredIntoCommandedAndMeasuredValues)
 TEST(DuaDriveMock, JointVelocityIntegratesPosition)
 {
   DuaDriveMock mock(FSMState::ControlOp);
+  mock.sync_read();
   mock.stage_command(JointVelocityCommand(2.0f));
   mock.sync_write();
   std::this_thread::sleep_for(std::chrono::milliseconds{ 10 });
@@ -141,6 +143,7 @@ TEST(DuaDriveMock, JointVelocityIntegratesPosition)
 TEST(DuaDriveMock, FreezeKeepsMeasuredValues)
 {
   DuaDriveMock mock(FSMState::ControlOp);
+  mock.sync_read();
   mock.stage_command(JointPositionCommand(1.0));
   mock.sync_write();
 
@@ -192,4 +195,25 @@ TEST(DuaDriveMock, InvalidGoalStateIsRejected)
   DuaDriveMock mock;
   EXPECT_THROW(mock.set_fsm_goal_state(FSMState::Error), FSMTransitionError);
   EXPECT_EQ(mock.get_fsm_goal_state(), FSMState::NA);
+}
+
+TEST(DuaDriveMock, SyncWriteBeforeFirstReadingDoesNothingLikeDuaDriveReal)
+{
+  DuaDriveMock mock(FSMState::Standby);
+  mock.set_fsm_goal_state(FSMState::Configure);
+  mock.sync_write();
+  mock.sync_read();
+  EXPECT_EQ(mock.get_current_fsm_state(), FSMState::Standby);
+}
+
+TEST(DuaDriveMock, StatesTheRealDriveWaitsInAreNotLeft)
+{
+  for (const auto state : { FSMState::Error, FSMState::Fatal }) {
+    DuaDriveMock mock(state);
+    mock.sync_read();
+    mock.set_fsm_goal_state(FSMState::ControlOp);
+    mock.sync_write();
+    mock.sync_read();
+    EXPECT_EQ(mock.get_current_fsm_state(), state);
+  }
 }

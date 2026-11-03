@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <bit>  // NOLINT(build/include_order) - cpplint doesn't know this C++20 header yet
 #include <cstdint>
 #include <numbers>  // NOLINT(build/include_order) - cpplint doesn't know this C++20 header yet
 #include <unordered_map>
@@ -32,6 +33,8 @@
 
 namespace duatic::duadrive_sdk::v1
 {
+// PDO structs and status word bit fields assume a little-endian host
+static_assert(std::endian::native == std::endian::little, "duatic_duadrive_sdk requires a little-endian host");
 
 // RX - direction the drive receives data from the master
 enum class RxPdoType

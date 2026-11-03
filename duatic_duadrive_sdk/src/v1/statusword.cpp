@@ -26,6 +26,7 @@
 
 #include <iomanip>
 #include <sstream>
+#include <stdexcept>
 
 namespace duatic::duadrive_sdk::v1
 {

@@ -119,9 +119,13 @@ void DuaDriveReal::sync_read()
 {
   // read only makes sense when the pdo communication is up and running
   if (!pdo_configured_) {
-    logging::warning(logger_) << "PDO not yet configured";
+    if (!pdo_not_configured_warned_) {
+      logging::warning(logger_) << "PDO not yet configured";
+      pdo_not_configured_warned_ = true;
+    }
     return;
   }
+  pdo_not_configured_warned_ = false;
   const auto new_reading = create_reading();
   if (last_reading_ && new_reading.status_word.get_fsm_state() != last_reading_->status_word.get_fsm_state()) {
     logging::info(logger_) << "Changed fsm state to: " << new_reading.status_word.get_fsm_state();

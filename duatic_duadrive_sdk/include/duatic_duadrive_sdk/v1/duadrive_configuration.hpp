@@ -114,6 +114,8 @@ DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterfa
  * @brief write_configuration_to_drive - write a full drive configuration via SDO calls
  * @param interface - configuration interface of the drive to write to
  * @param configuration - the configuration to apply
+ * @throws DuaDriveConfigurationError before anything is written if the direction is Direction::NA (e.g. read from
+ * a drive without configured direction)
  * @throws propagates whatever the underlying DuaDriveConfigurationInterfaceBase write_*() calls throw
  * @note the configuration is written field by field and is not atomic - in case of an error the drive might be left
  * with a partially applied configuration

@@ -166,10 +166,12 @@ public:
   const TimeStamp& get_creation_time() const;
   /**
    * @brief get_fsm_state - extract the current drive fsm state from the status word
+   * @return the fsm state, FSMState::NA for values unknown to the SDK
    */
   FSMState get_fsm_state() const;
   /**
    * @brief get_control_mode - extract the currently active control mode from the status word
+   * @return the control mode, ControlMode::NA for values unknown to the SDK
    * @note the status word only carries 4 bits for the control mode. Modes with an id >= 16
    * (ControlMode::JointPositionTorque, ControlMode::TimingBenchmark) are therefore not reported faithfully
    * (they wrap to NA / Freeze). The mode sent to the drive is not affected by this.

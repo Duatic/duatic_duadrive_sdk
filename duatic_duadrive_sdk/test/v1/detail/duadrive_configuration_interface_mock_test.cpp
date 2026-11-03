@@ -189,3 +189,16 @@ TEST(DuaDriveConfigurationInterfaceMock, ReadConfigurationFromDriveRoundTripsThr
   EXPECT_EQ(read_back.fan_mode, configuration.fan_mode);
   EXPECT_EQ(read_back.fan_manual_intensity, configuration.fan_manual_intensity);
 }
+
+TEST(DuaDriveConfigurationInterfaceMock, WriteConfigurationWithoutDirectionLeavesTheDriveUntouched)
+{
+  DuaDriveConfigurationInterfaceMock mock;
+  mock.write_drive_name("original");
+
+  auto configuration = read_configuration_from_drive(mock);
+  ASSERT_EQ(configuration.direction, Direction::NA);
+  configuration.drive_name = "changed";
+
+  EXPECT_THROW(write_configuration_to_drive(mock, configuration), DuaDriveConfigurationError);
+  EXPECT_EQ(mock.read_drive_name(), "original");
+}

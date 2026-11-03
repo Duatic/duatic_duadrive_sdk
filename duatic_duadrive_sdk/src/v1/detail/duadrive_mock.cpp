@@ -55,11 +55,17 @@ void DuaDriveMock::sync_read()
 void DuaDriveMock::sync_write()
 {
   ++sync_write_calls_;
+  // Like DuaDriveReal: nothing is written before the first reading
+  if (!latest_reading_) {
+    return;
+  }
   const auto now = Clock::now();
   const double dt = last_sync_write_time_ ? std::chrono::duration<double>(now - *last_sync_write_time_).count() : 0.0;
   last_sync_write_time_ = now;
 
-  if (goal_fsm_state_ != FSMState::NA) {
+  // The goal is reached only if DuaDriveReal::sync_write() would send a control word towards it
+  if (goal_fsm_state_ != FSMState::NA &&
+      determine_control_word(latest_reading_->status_word.get_fsm_state(), goal_fsm_state_) != ControlWord::NA) {
     state_.status_word = with_fsm_state(state_.status_word, goal_fsm_state_, now);
   }
 
@@ -114,6 +120,7 @@ bool DuaDriveMock::fsm_goal_state_reached() const
 bool DuaDriveMock::wait_until_goal_state_reached([[maybe_unused]] const std::chrono::milliseconds wait_time,
                                                  [[maybe_unused]] const std::chrono::milliseconds check_interval)
 {
+  sync_read();
   sync_write();
   sync_read();
   return fsm_goal_state_reached();

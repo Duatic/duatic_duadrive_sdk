@@ -24,6 +24,7 @@
 
 #include <bit>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -48,6 +49,18 @@ static auto unwrap_or_throw(Wrapper wrapper, message_logger::Logger& logger, con
     throw DuaDriveAccessError("Cannot read '" + field_name + "' - sdo read failed");
   }
   return std::move(wrapper).value();
+}
+
+// Parses a version string read from the drive, throwing DuaDriveAccessError if it is malformed.
+static Version parse_version_or_throw(const std::string& str, message_logger::Logger& logger,
+                                      const std::string& field_name)
+{
+  try {
+    return Version(str);
+  } catch (const std::invalid_argument& ex) {
+    logging::error(logger) << "Failed to parse '" << field_name << "' from '" << str << "': " << ex.what();
+    throw DuaDriveAccessError("Cannot read '" + field_name + "' - invalid version string '" + str + "'");
+  }
 }
 
 // Logs and throws a descriptive DuaDriveAccessError if an SDO write did not succeed.
@@ -179,14 +192,18 @@ void DuaDriveConfigurationInterfaceReal::write_drive_name(const std::string& nam
 // Note these version information doesn't necessarily need to be super accurate :(
 Version DuaDriveConfigurationInterfaceReal::read_bootloader_version()
 {
-  return Version(unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::BootloaderVersionId),
-                                 logger_, "bootloader version"));
+  return parse_version_or_throw(
+      unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::BootloaderVersionId), logger_,
+                      "bootloader version"),
+      logger_, "bootloader version");
 }
 
 Version DuaDriveConfigurationInterfaceReal::read_firmware_version()
 {
-  return Version(unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::FirmwareVersionId), logger_,
-                                 "firmware version"));
+  return parse_version_or_throw(
+      unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::FirmwareVersionId), logger_,
+                      "firmware version"),
+      logger_, "firmware version");
 }
 
 FirmwareInfo DuaDriveConfigurationInterfaceReal::read_firmware_build_info()

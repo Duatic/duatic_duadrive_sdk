@@ -27,6 +27,7 @@
 #include <type_traits>
 #include <variant>
 
+#include "duatic_duadrive_sdk/exceptions.hpp"
 #include "duatic_duadrive_sdk/math_utils.hpp"
 
 namespace duatic::duadrive_sdk::v1
@@ -141,6 +142,11 @@ DuaDriveConfiguration read_configuration_from_drive(DuaDriveConfigurationInterfa
 void write_configuration_to_drive(DuaDriveConfigurationInterfaceBase& interface,
                                   const DuaDriveConfiguration& configuration)
 {
+  // Checked up front so an invalid configuration leaves the drive untouched
+  if (configuration.direction == Direction::NA) {
+    throw DuaDriveConfigurationError("Cannot write configuration - 'direction' is Direction::NA");
+  }
+
   interface.write_drive_name(configuration.drive_name);
 
   interface.write_maximum_current(configuration.maximum_current);
