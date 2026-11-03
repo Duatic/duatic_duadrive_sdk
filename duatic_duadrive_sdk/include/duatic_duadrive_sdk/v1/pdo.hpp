@@ -355,8 +355,7 @@ inline Reading reading_from_pdo<TxPdoA>(const TxPdoA& pdo, const TimeStamp& rece
   reading.joint_acceleration = pdo.measured_joint_acceleration * joint_acceleration_scaling_inv;
   reading.joint_torque = pdo.measured_joint_torque * joint_torque_scaling_inv;
   reading.current_q = pdo.measured_motor_current * motor_current_scaling_inv;
-  reading.active_motor_power =
-      pdo.measured_active_motor_power;  // Note these fields used to be called gear position and gear velocity
+  reading.active_motor_power = pdo.measured_active_motor_power;
   reading.reactive_motor_power = pdo.measured_reactive_motor_power;
 
   return reading;
@@ -378,8 +377,7 @@ inline Reading reading_from_pdo<TxPdoB>(const TxPdoB& pdo, const TimeStamp& rece
   reading.joint_velocity = pdo.measured_joint_velocity * joint_velocity_scaling_inv;
   reading.joint_acceleration = pdo.measured_joint_acceleration * joint_acceleration_scaling_inv;
   reading.joint_torque = pdo.measured_joint_torque * joint_torque_scaling_inv;
-  reading.active_motor_power =
-      pdo.measured_active_motor_power;  // Note these 2 fields used to be called gear position and gear velocity
+  reading.active_motor_power = pdo.measured_active_motor_power;
   reading.reactive_motor_power = pdo.measured_reactive_motor_power;
   reading.current_q = pdo.measured_motor_current * motor_current_scaling_inv;
 
@@ -404,8 +402,7 @@ inline Reading reading_from_pdo<TxPdoC>(const TxPdoC& pdo, const TimeStamp& rece
   reading.joint_velocity = pdo.measured_joint_velocity * joint_velocity_scaling_inv;
   reading.joint_acceleration = pdo.measured_joint_acceleration * joint_acceleration_scaling_inv;
   reading.joint_torque = pdo.measured_joint_torque * joint_torque_scaling_inv;
-  reading.active_motor_power =
-      pdo.measured_active_motor_power;  // Note these 2 fields used to be called gear position and gear velocity
+  reading.active_motor_power = pdo.measured_active_motor_power;
   reading.reactive_motor_power = pdo.measured_reactive_motor_power;
   reading.current_q = pdo.measured_motor_current * motor_current_scaling_inv;
 
@@ -434,7 +431,6 @@ inline Reading reading_from_pdo<TxPdoD>([[maybe_unused]] const TxPdoD& pdo,
                                         [[maybe_unused]] const TimeStamp& receive_time,
                                         [[maybe_unused]] std::optional<TimeStamp>& drive_clock_epoch)
 {
-  // This has been legacy for ages and should not be used anymore
   throw std::runtime_error("D Type PDO is not supported");
 }
 
@@ -454,8 +450,7 @@ inline Reading reading_from_pdo<TxPdoE>(const TxPdoE& pdo, const TimeStamp& rece
   reading.joint_velocity = pdo.measured_joint_velocity * joint_velocity_scaling_inv;
   reading.joint_acceleration = pdo.measured_joint_acceleration * joint_acceleration_scaling_inv;
   reading.joint_torque = pdo.measured_joint_torque * joint_torque_scaling_inv;
-  reading.active_motor_power =
-      pdo.measured_active_motor_power;  // Note these 2 fields used to be called gear position and gear velocity
+  reading.active_motor_power = pdo.measured_active_motor_power;
   reading.reactive_motor_power = pdo.measured_reactive_motor_power;
   reading.current_q = pdo.measured_motor_current * motor_current_scaling_inv;
 

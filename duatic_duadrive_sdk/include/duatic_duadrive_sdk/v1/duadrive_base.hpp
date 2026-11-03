@@ -43,7 +43,7 @@ namespace duatic::duadrive_sdk::v1
  * Implementations:
  *  - DuaDriveReal: a real drive on an EtherCAT bus
  *  - DuaDriveMock: a minimal mock shipped with the SDK (see its documentation - it is not a drive model)
- *  - external implementations, e.g. duadrive_simulation::DuaDriveSim
+ *  - external implementations, e.g. a simulation
  * The concrete implementation is selected where the drive is constructed; everything else only uses DuaDriveBase.
  * Implementations other than DuaDriveReal decode staged commands via visit_command() / command_cast().
  * @note DuaDriveReal::get_ethercat_device()/get_ethercat_device_info() are real-hardware-only escape hatches and

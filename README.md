@@ -41,8 +41,8 @@ and pick the implementation where the drive is constructed:
 The interfaces (`v1/duadrive_base.hpp`, `v1/duadrive_configuration_interface_base.hpp`) live directly in `v1/`; the
 implementations live in `v1/detail/`. Implementations of `DuaDriveBase` outside the SDK only need the interface headers.
 
-Other implementations (e.g. the physics simulation in `duadrive_simulation`) derive from `DuaDriveBase` as well and
-decode staged commands with `visit_command()` / `command_cast()`. The configuration interface follows the same scheme
+Other implementations (e.g. a simulation) derive from `DuaDriveBase` as well and decode staged commands with
+`visit_command()` / `command_cast()`. The configuration interface follows the same scheme
 (`DuaDriveConfigurationInterfaceBase` / `...Real` / `...Mock`).
 
 `DuaDrive` and `DuaDriveConfigurationInterface` are deprecated aliases of `DuaDriveReal` and

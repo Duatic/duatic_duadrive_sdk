@@ -88,7 +88,7 @@ class Statusword
 public:
   using RawStatusWord = uint32_t;
 
-  struct DataBits  // See drive firmware: motordrive_def.h
+  struct DataBits  // Bit layout of the drive firmware's status word
   {
     uint32_t fsm_state_ : 4;     // FSM Status: Bits 0-3
     uint32_t control_mode_ : 4;  // Operation Mode: 4-7

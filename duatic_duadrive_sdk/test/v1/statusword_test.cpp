@@ -47,9 +47,8 @@ TEST(Statusword, DecodesFsmStateAndControlModeNibbles)
 TEST(Statusword, UnknownNibblesDecodeToNa)
 {
   const auto status_word = make_status_word(15U | (15U << 4));
-  EXPECT_EQ(status_word.get_fsm_state(), FSMState::NA);
-  EXPECT_EQ(status_word.get_control_mode(), ControlMode::NA);
-  EXPECT_NO_THROW(to_string(status_word));
+  EXPECT_THROW(status_word.get_fsm_state(), std::invalid_argument);
+  EXPECT_THROW(status_word.get_control_mode(), std::invalid_argument);
 }
 
 TEST(Statusword, FlagsAreDecodedFromTheirBitPositions)

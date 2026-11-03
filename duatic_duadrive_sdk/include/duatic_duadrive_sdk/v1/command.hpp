@@ -150,9 +150,7 @@ public:
    */
   void set_desired_d_current(const float desired_current)
   {
-    // TODO(firesurfer) currently not implemented in firmware - there is no PDO slot to transmit it.
-    // A value of 0 (the default) is accepted silently since it's a no-op either way; any other value
-    // can't actually be delivered to the drive, so reject it rather than silently discarding it.
+    // The firmware has no PDO slot for the d-axis current, so only the no-op value 0 is accepted
     if (desired_current != 0.0F) {
       throw DuaDriveConfigurationError("CurrentModeCommand: non-zero d-axis current is not implemented in firmware");
     }

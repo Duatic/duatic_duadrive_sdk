@@ -58,15 +58,13 @@ inline std::optional<std::string> sdo_read_custom_string(ethercat_interface::Eth
     if (!chunk) {
       return std::nullopt;
     }
-    // Each subindex packs 4 chars. memcpy avoids the alignment/aliasing
-    // problem the old ((uint32_t*)char_ptr) cast warned about.
+    // Each subindex packs 4 chars; memcpy avoids alignment and aliasing issues
     char bytes[sizeof(uint32_t)];
     std::memcpy(bytes, &(*chunk), sizeof(uint32_t));
     result.append(bytes, sizeof(bytes));
   }
 
-  // Old code kept trailing/embedded NULs; trimming at the first NUL is
-  // usually what you actually want for a display/comparison string.
+  // The string ends at the first NUL
   if (const auto nul = result.find('\0'); nul != std::string::npos) {
     result.resize(nul);
   }
@@ -99,9 +97,7 @@ inline bool sdo_write_custom_string(ethercat_interface::EthercatDevice& device,
   std::vector<char> array_char(n_chars, 0);
   std::memcpy(array_char.data(), value.data(), value.size());  // rest stays '\0'
 
-  // Write each 4-char group as a uint32 subindex.
-  // memcpy out of the char buffer avoids the alignment/aliasing problem
-  // the old ((uint32_t*)char_ptr) cast warned about.
+  // Write each 4-char group as a uint32 subindex; memcpy avoids alignment and aliasing issues
   for (uint8_t i = 0; i < *n_subindex; ++i) {
     uint32_t chunk;
     std::memcpy(&chunk, array_char.data() + i * sizeof(uint32_t), sizeof(uint32_t));
