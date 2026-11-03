@@ -305,7 +305,7 @@ static constexpr double kilo_scaling = 0.001;
 
 static constexpr double time_scaling = milli_scaling;  // ms
 static constexpr double gain_scaling = 1.0;
-static constexpr double temperature_scaling = 100.0;                           // °cC (and offset)
+static constexpr double temperature_scaling = 100.0;                           // c°C (and offset)
 static constexpr double motor_voltage_scaling = 100.0;                         // cV
 static constexpr double motor_current_scaling = 1.0;                           // A
 static constexpr double motor_position_scaling = 1.0;                          // rad

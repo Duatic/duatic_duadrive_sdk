@@ -176,7 +176,7 @@ void DuaDriveConfigurationInterfaceReal::write_drive_name(const std::string& nam
                         "drive name");
 }
 
-// Note these version information doesn't necessarly need to be super accurate :(d
+// Note these version information doesn't necessarily need to be super accurate :(
 Version DuaDriveConfigurationInterfaceReal::read_bootloader_version()
 {
   return Version(unwrap_or_throw(sdo_compat::sdo_read_custom_string(*ethercat_device_, od::BootloaderVersionId),

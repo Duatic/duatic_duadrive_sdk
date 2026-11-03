@@ -51,7 +51,7 @@ target_compile_options(duatic_duadrive_sdk_v1 PRIVATE
   -Wlogical-op
 )
 
-# Create an interrace / wrapper target for both v1 and v2 libraries
+# Create an interface / wrapper target for both v1 and v2 libraries
 add_library(duatic_duadrive_sdk INTERFACE)
 add_library(duatic_duadrive_sdk::duatic_duadrive_sdk ALIAS duatic_duadrive_sdk)
 target_include_directories(duatic_duadrive_sdk INTERFACE

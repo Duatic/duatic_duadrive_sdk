@@ -249,7 +249,7 @@ inline ControlWord determine_control_word(const FSMState& current_state, const F
                            { FSMState::WarmStart, ControlWord::WarmReset } } },
     { FSMState::Fatal, ST{} /*Fatal can only be resolved by drive reboot*/ }
   };
-  // In case no goal state has been specified -> dont care
+  // In case no goal state has been specified -> don't care
   if (goal_state == FSMState::NA) {
     return ControlWord::NA;
   }
@@ -262,7 +262,7 @@ inline ControlWord determine_control_word(const FSMState& current_state, const F
   const auto& local_transitions = transitions.at(current_state);
   // 2. pickout the right control word
   if (!local_transitions.contains(goal_state)) {
-    throw FSMTransitionError("Not transition found for: " + to_string(current_state) + " to: " + to_string(goal_state));
+    throw FSMTransitionError("No transition found for: " + to_string(current_state) + " to: " + to_string(goal_state));
   }
 
   return local_transitions.at(goal_state);

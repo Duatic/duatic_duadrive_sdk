@@ -93,12 +93,12 @@ struct SetupInfo
   std::string programmed_version;   // Initially programmed version
   std::string programmed_git_tag;   // Initially programmed git tag
   std::string programmed_git_hash;  // Initially programmed git hash
-  std::string programmed_date;      // Date the drive was initially  programmed
+  std::string programmed_date;      // Date the drive was initially programmed
 };
 
 /**
  * @brief unique ids of several hardware components
- * These ids allwo to uniquely identify the components inside a drive
+ * These ids allow to uniquely identify the components inside a drive
  */
 struct BoardHardwareIdentification
 {

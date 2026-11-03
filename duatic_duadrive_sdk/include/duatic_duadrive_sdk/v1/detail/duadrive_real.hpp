@@ -93,7 +93,7 @@ public:
     ethercat_device_->reset_hooks();
   }
 
-  // Delete copy ctrs to avoid issues with multiple accesses to the underlaying "EthercatDevice"
+  // Delete copy ctrs to avoid issues with multiple accesses to the underlying "EthercatDevice"
   DuaDriveReal(const DuaDriveReal&) = delete;
   DuaDriveReal& operator=(const DuaDriveReal&) = delete;
 

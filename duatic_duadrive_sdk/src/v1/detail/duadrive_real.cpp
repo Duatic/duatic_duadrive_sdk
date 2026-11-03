@@ -43,7 +43,7 @@ void DuaDriveReal::on_startup()
 
 void DuaDriveReal::on_pre_shutdown()
 {
-  // At shutdown enforce to drive to go into StandyBy state and engage the brakes
+  // At shutdown enforce to drive to go into Standby state and engage the brakes
   // NOTE: this hook is invoked from within EthercatBus::shutdown() which might be called from a destructor
   // (e.g. ~SingleBusExecutor) - therefore it must never throw, otherwise std::terminate is called and the bus
   // shutdown is aborted half way.
@@ -91,7 +91,7 @@ void DuaDriveReal::configure_pdo([[maybe_unused]] const RxPdoType rx_pdo_type, c
 
 void DuaDriveReal::sync_read()
 {
-  // read only makes sense when the pdo communciation is up and running
+  // read only makes sense when the pdo communication is up and running
   if (!pdo_configured_) {
     logging::warning(logger_) << "PDO not yet configured";
     return;
@@ -105,7 +105,7 @@ void DuaDriveReal::sync_read()
 
 void DuaDriveReal::sync_write()
 {
-  // write only makes sense when the pdo communciation is up and running
+  // write only makes sense when the pdo communication is up and running
   if (!pdo_configured_ || !last_reading_) {
     return;
   }
