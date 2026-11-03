@@ -88,10 +88,11 @@ public:
         .on_post_shutdown = std::bind(&DuaDriveReal::on_post_shutdown, this) });
   }
 
-  ~DuaDriveReal() override
-  {
-    ethercat_device_->reset_hooks();
-  }
+  /**
+   * @note destroy the drive after the bus has been shut down. If the bus is still active, Standby is requested and
+   * (depending on configure_sdk_shutdown_behavior()) the brake is engaged, but the bus keeps sending the last command
+   */
+  ~DuaDriveReal() override;
 
   // Delete copy ctrs to avoid issues with multiple accesses to the underlying "EthercatDevice"
   DuaDriveReal(const DuaDriveReal&) = delete;
@@ -199,6 +200,7 @@ private:
   void on_pre_shutdown();
   void on_post_shutdown();
   void on_pdo_configured();
+  void engage_brake_if_configured();
 
   // Internal methods
   void configure_pdo(const RxPdoType rx_pdo_type, const TxPdoType tx_pdo_type);

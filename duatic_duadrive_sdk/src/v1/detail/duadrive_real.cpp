@@ -56,6 +56,12 @@ void DuaDriveReal::on_pre_shutdown()
     logging::error(logger_) << "Failed to request 'Standby' at shutdown: " << ex.what();
   }
 
+  engage_brake_if_configured();
+  logging::info(logger_) << "Shutdown finished";
+}
+
+void DuaDriveReal::engage_brake_if_configured()
+{
   if (shutdown_behavior_ == SDKShutdownBehavior::EngageBrakes) {
     try {
       logging::info(logger_) << "Engaging brake";
@@ -64,7 +70,22 @@ void DuaDriveReal::on_pre_shutdown()
       logging::error(logger_) << "Failed to engage brake at shutdown: " << ex.what();
     }
   }
-  logging::info(logger_) << "Shutdown finished";
+}
+
+DuaDriveReal::~DuaDriveReal()
+{
+  // The bus keeps sending the last staged command after the hooks are reset, so request Standby while PDOs still run
+  if (pdo_configured_) {
+    logging::warning(logger_) << "Drive destroyed while the bus is active - requesting 'Standby'";
+    try {
+      set_fsm_goal_state(FSMState::Standby);
+      sync_write();
+    } catch (const std::exception& ex) {
+      logging::error(logger_) << "Failed to request 'Standby' on destruction: " << ex.what();
+    }
+    engage_brake_if_configured();
+  }
+  ethercat_device_->reset_hooks();
 }
 
 void DuaDriveReal::on_post_shutdown()
