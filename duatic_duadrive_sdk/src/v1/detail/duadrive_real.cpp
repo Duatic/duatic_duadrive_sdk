@@ -49,9 +49,14 @@ void DuaDriveReal::on_pre_shutdown()
   // shutdown is aborted half way.
   logging::info(logger_) << "Shutting down drive";
 
+  // The cyclic PDO exchange has already stopped when this hook runs, so the control word is sent via SDO
   try {
     set_fsm_goal_state(FSMState::Standby);
-    sync_write();
+    const auto control_word = determine_control_word(read_status_word().get_fsm_state(), FSMState::Standby);
+    if (control_word != ControlWord::NA &&
+        !ethercat_device_->sdo_write<uint16_t>(static_cast<uint16_t>(control_word), od::Dsp402ControlWordId, 0)) {
+      logging::error(logger_) << "Failed to request 'Standby' at shutdown: control word SDO write failed";
+    }
   } catch (const std::exception& ex) {
     logging::error(logger_) << "Failed to request 'Standby' at shutdown: " << ex.what();
   }
