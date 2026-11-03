@@ -200,18 +200,49 @@ inline std::ostream& operator<<(std::ostream& os, const ControlWord& cw)
 }
 
 /**
+ * @brief check whether \a state can be requested as goal state
+ * @param state - the state to check
+ * @return true for Configure, Calibrate, Standby, MotorOp, ControlOp and WarmStart (and NA, which means "no goal")
+ */
+inline bool is_valid_goal_state(const FSMState& state)
+{
+  switch (state) {
+    case FSMState::NA:
+    case FSMState::Configure:
+    case FSMState::Calibrate:
+    case FSMState::Standby:
+    case FSMState::MotorOp:
+    case FSMState::ControlOp:
+    case FSMState::WarmStart:
+      return true;
+    case FSMState::ColdStart:
+    case FSMState::Error:
+    case FSMState::Fatal:
+    case FSMState::MotorPreOp:
+    case FSMState::DeviceMissing:
+      return false;
+  }
+  return false;
+}
+
+/**
  * @brief determine the control word for the next step from \a current_state towards \a goal_state
  * @param current_state - the current state of the drive
  * @param goal_state - the desired state
- * @return ControlWord::NA if nothing has to be sent (goal NA, already reached or the drive transitions on its own)
- * @throws FSMTransitionError if there is no transition from \a current_state towards \a goal_state
+ * @return ControlWord::NA if nothing has to be sent: goal NA or already reached, the drive transitions on its own
+ * (ColdStart, WarmStart, MotorPreOp), the state cannot be left by a control word (NA, DeviceMissing, Fatal) or the
+ * drive is in Error and \a goal_state does not clear errors (only MotorOp, Standby and WarmStart do)
+ * @throws FSMTransitionError if \a goal_state is not a valid goal state (see is_valid_goal_state())
  */
 inline ControlWord determine_control_word(const FSMState& current_state, const FSMState& goal_state)
 {
   using ST = std::unordered_map<FSMState, ControlWord>;
 
   static std::unordered_map<FSMState, std::unordered_map<FSMState, ControlWord>> transitions{
+    { FSMState::NA, ST{} },
     { FSMState::ColdStart, ST{} /*Auto transition into next state*/ },
+    { FSMState::WarmStart, ST{} /*Auto transition into next state*/ },
+    { FSMState::DeviceMissing, ST{} },
     { FSMState::Configure, ST{ { FSMState::Calibrate, ControlWord::ConfigureToCalibrate },
                                { FSMState::Standby, ControlWord::ConfigureToStandby },
                                { FSMState::MotorOp, ControlWord::ConfigureToStandby },
@@ -253,6 +284,9 @@ inline ControlWord determine_control_word(const FSMState& current_state, const F
   if (goal_state == FSMState::NA) {
     return ControlWord::NA;
   }
+  if (!is_valid_goal_state(goal_state)) {
+    throw FSMTransitionError("Not a valid goal state: " + to_string(goal_state));
+  }
 
   // 1. determine if current state is even in the map (this should always be the case)
   if (!transitions.contains(current_state)) {
@@ -260,12 +294,9 @@ inline ControlWord determine_control_word(const FSMState& current_state, const F
   }
 
   const auto& local_transitions = transitions.at(current_state);
-  // 2. pickout the right control word
-  if (!local_transitions.contains(goal_state)) {
-    throw FSMTransitionError("No transition found for: " + to_string(current_state) + " to: " + to_string(goal_state));
-  }
-
-  return local_transitions.at(goal_state);
+  // 2. pickout the right control word; no entry means wait (see @return)
+  const auto it = local_transitions.find(goal_state);
+  return it != local_transitions.end() ? it->second : ControlWord::NA;
 }
 
 }  // namespace duatic::duadrive_sdk::v1

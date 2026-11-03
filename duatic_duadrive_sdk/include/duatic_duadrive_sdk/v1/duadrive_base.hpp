@@ -86,6 +86,8 @@ public:
   /**
    * @brief set_fsm_goal_state - request the drive statemachine to perform a transition into the desired state
    * @param goal_state - the desired state
+   * @throws FSMTransitionError if \a goal_state is not a valid goal state (see is_valid_goal_state())
+   * @note a drive in Error only leaves it for the goals MotorOp, Standby and WarmStart; other goals wait
    */
   virtual void set_fsm_goal_state(const FSMState& goal_state) = 0;
   /**

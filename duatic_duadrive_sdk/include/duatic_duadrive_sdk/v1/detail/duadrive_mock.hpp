@@ -83,6 +83,9 @@ public:
 
   void set_fsm_goal_state(const FSMState& goal_state) override
   {
+    if (!is_valid_goal_state(goal_state)) {
+      throw FSMTransitionError("Not a valid goal state: " + to_string(goal_state));
+    }
     goal_fsm_state_ = goal_state;
   }
 

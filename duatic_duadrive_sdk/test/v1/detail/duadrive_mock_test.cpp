@@ -186,3 +186,10 @@ TEST(DuaDriveMock, ShutdownBehaviorRoundTrips)
   mock.configure_sdk_shutdown_behavior(SDKShutdownBehavior::None);
   EXPECT_EQ(mock.configured_shutdown_behavior(), SDKShutdownBehavior::None);
 }
+
+TEST(DuaDriveMock, InvalidGoalStateIsRejected)
+{
+  DuaDriveMock mock;
+  EXPECT_THROW(mock.set_fsm_goal_state(FSMState::Error), FSMTransitionError);
+  EXPECT_EQ(mock.get_fsm_goal_state(), FSMState::NA);
+}

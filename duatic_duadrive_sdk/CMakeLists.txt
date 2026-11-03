@@ -83,6 +83,9 @@ if(BUILD_TESTING)
   ament_add_gtest(test_command_visit test/v1/command_visit_test.cpp)
   target_link_libraries(test_command_visit duatic_duadrive_sdk_v1)
 
+  ament_add_gtest(test_statemachine test/v1/statemachine_test.cpp)
+  target_link_libraries(test_statemachine duatic_duadrive_sdk_v1)
+
   ament_add_gtest(test_duadrive_mock test/v1/detail/duadrive_mock_test.cpp)
   target_link_libraries(test_duadrive_mock duatic_duadrive_sdk_v1)
 
