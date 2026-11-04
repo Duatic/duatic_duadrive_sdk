@@ -27,7 +27,7 @@
 #include <memory>
 
 #include <duatic_message_logger/log.hpp>
-#include <duatic_ethercat_interface/ethercat_interface.hpp>
+#include <duatic_ecat_interface/ethercat_interface.hpp>
 
 #include "duatic_duadrive_sdk/exceptions.hpp"
 #include "duatic_duadrive_sdk/v1/pdo.hpp"
@@ -68,7 +68,7 @@ public:
    * @param tx_pdo_type - TxPDO layout which determines which fields of the Reading are populated
    * @throws DuaDriveConfigurationError if \a ethercat_device is null or \a tx_pdo_type is the legacy TxPdoType::D
    */
-  DuaDriveReal(std::shared_ptr<ethercat_interface::EthercatDevice> ethercat_device, const RxPdoType rx_pdo_type,
+  DuaDriveReal(std::shared_ptr<ecat_interface::EthercatDevice> ethercat_device, const RxPdoType rx_pdo_type,
                const TxPdoType tx_pdo_type)
     : ethercat_device_(ethercat_device ? ethercat_device :
                                          throw DuaDriveConfigurationError("DuaDriveReal: ethercat_device must not be "
@@ -81,13 +81,13 @@ public:
     if (tx_pdo_type_ == TxPdoType::D) {
       throw DuaDriveConfigurationError("TxPdoType::D is legacy and no longer supported");
     }
-    ethercat_device_->register_hooks(ethercat_interface::EthercatDevice::Hooks{
-        .on_startup = std::bind(&DuaDriveReal::on_startup, this),
-        .on_pdo_configured = std::bind(&DuaDriveReal::on_pdo_configured, this),
-        .on_pre_activate = nullptr,
-        .on_post_activate = nullptr,
-        .on_pre_shutdown = std::bind(&DuaDriveReal::on_pre_shutdown, this),
-        .on_post_shutdown = std::bind(&DuaDriveReal::on_post_shutdown, this) });
+    ethercat_device_->register_hooks(
+        ecat_interface::EthercatDevice::Hooks{ .on_startup = std::bind(&DuaDriveReal::on_startup, this),
+                                               .on_pdo_configured = std::bind(&DuaDriveReal::on_pdo_configured, this),
+                                               .on_pre_activate = nullptr,
+                                               .on_post_activate = nullptr,
+                                               .on_pre_shutdown = std::bind(&DuaDriveReal::on_pre_shutdown, this),
+                                               .on_post_shutdown = std::bind(&DuaDriveReal::on_post_shutdown, this) });
   }
 
   /**
@@ -141,7 +141,7 @@ public:
    * @note use at your own risk
    * @note real-hardware-only escape hatch, intentionally not part of DuaDriveBase
    */
-  std::shared_ptr<ethercat_interface::EthercatDevice> get_ethercat_device()
+  std::shared_ptr<ecat_interface::EthercatDevice> get_ethercat_device()
   {
     return ethercat_device_;
   }
@@ -156,7 +156,7 @@ public:
    * @return the device information
    * @note real-hardware-only escape hatch, intentionally not part of DuaDriveBase
    */
-  ethercat_interface::DeviceInfo get_ethercat_device_info()
+  ecat_interface::DeviceInfo get_ethercat_device_info()
   {
     return ethercat_device_->get_device_info();
   }
@@ -177,7 +177,7 @@ public:
   }
 
 private:
-  std::shared_ptr<ethercat_interface::EthercatDevice> ethercat_device_;
+  std::shared_ptr<ecat_interface::EthercatDevice> ethercat_device_;
   const RxPdoType rx_pdo_type_;
   const TxPdoType tx_pdo_type_;
 

@@ -43,7 +43,7 @@ namespace duatic::duadrive_sdk::v1
  * @note on a real drive every call is a blocking SDO access - do not use it from a realtime loop
  * @note writes only change the drive's RAM - call write_configuration_to_flash() to persist them
  * @note all functions throw DuaDriveAccessError if the access fails. On a real drive the exceptions of
- * duatic_ethercat_interface (e.g. an SDO size mismatch or an uninitialized bus) propagate unchanged.
+ * duatic_ecat_interface (e.g. an SDO size mismatch or an uninitialized bus) propagate unchanged.
  */
 class DuaDriveConfigurationInterfaceBase
 {

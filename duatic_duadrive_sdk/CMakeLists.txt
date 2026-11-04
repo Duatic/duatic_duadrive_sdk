@@ -8,7 +8,7 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_ros REQUIRED)
-find_package(duatic_ethercat_interface REQUIRED)
+find_package(duatic_ecat_interface REQUIRED)
 find_package(duatic_message_logger REQUIRED)
 
 # Library for old duadrive hardware (v1)
@@ -28,7 +28,7 @@ target_include_directories(duatic_duadrive_sdk_v1 PUBLIC
 )
 target_compile_definitions(duatic_duadrive_sdk_v1 PRIVATE "DUATIC_DUADRIVE_SDK_BUILDING_LIBRARY")
 target_link_libraries(duatic_duadrive_sdk_v1 PUBLIC
-  duatic_ethercat_interface::duatic_ethercat_interface
+  duatic_ecat_interface::duatic_ecat_interface
   duatic_message_logger::duatic_message_logger
 )
 # enable additional warnings
@@ -108,7 +108,7 @@ ament_export_targets(
   export_${PROJECT_NAME} HAS_LIBRARY_TARGET
 )
 ament_export_dependencies(
-  duatic_ethercat_interface
+  duatic_ecat_interface
   duatic_message_logger
 )
 

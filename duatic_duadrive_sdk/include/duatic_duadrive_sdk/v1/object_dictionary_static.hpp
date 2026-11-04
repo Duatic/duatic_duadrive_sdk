@@ -26,7 +26,7 @@
 
 #include <cstdint>
 
-#include <duatic_ethercat_interface/object_dictionary.hpp>
+#include <duatic_ecat_interface/object_dictionary.hpp>
 
 namespace duatic::duadrive_sdk::v1::od
 {

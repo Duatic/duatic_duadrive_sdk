@@ -26,12 +26,12 @@
 #include <chrono>
 #include <cstdint>
 #include <optional>
-#include <duatic_ethercat_interface/types.hpp>
+#include <duatic_ecat_interface/types.hpp>
 
 namespace duatic::duadrive_sdk::v1
 {
-using TimeStamp = duatic::ethercat_interface::HighPrecisionTimeStamp;
-using Clock = duatic::ethercat_interface::HighPrecisionClock;
+using TimeStamp = duatic::ecat_interface::HighPrecisionTimeStamp;
+using Clock = duatic::ecat_interface::HighPrecisionClock;
 
 /** @brief duration of a single tick of the drive's onboard clock counter, as transmitted in the tx pdo */
 inline constexpr std::chrono::nanoseconds drive_clock_tick_period{ 40 };

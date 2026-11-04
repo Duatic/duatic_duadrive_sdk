@@ -29,7 +29,7 @@
 #include <utility>
 
 #include <duatic_message_logger/log.hpp>
-#include <duatic_ethercat_interface/ethercat_interface.hpp>
+#include <duatic_ecat_interface/ethercat_interface.hpp>
 
 #include "duatic_duadrive_sdk/v1/duadrive_configuration_interface_base.hpp"
 #include "duatic_duadrive_sdk/v1/object_dictionary_static.hpp"
@@ -52,7 +52,7 @@ public:
    * @param ethercat_device - device the SDO calls are performed on
    */
   DuaDriveConfigurationInterfaceReal(message_logger::Logger& logger,
-                                     std::shared_ptr<ethercat_interface::EthercatDevice> ethercat_device)
+                                     std::shared_ptr<ecat_interface::EthercatDevice> ethercat_device)
     : logger_(logger), ethercat_device_(ethercat_device)
   {
   }
@@ -134,6 +134,6 @@ public:
 
 private:
   message_logger::Logger& logger_;
-  std::shared_ptr<ethercat_interface::EthercatDevice> ethercat_device_;
+  std::shared_ptr<ecat_interface::EthercatDevice> ethercat_device_;
 };
 }  // namespace duatic::duadrive_sdk::v1

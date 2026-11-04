@@ -38,7 +38,7 @@ namespace duatic::duadrive_sdk::v1
 {
 
 // Unwraps the result of an SDO read - either a std::optional<T> (sdo_compat's custom-string
-// helpers) or an ethercat_interface::SDOReadValue<T> (ethercat_interface::EthercatDevice::sdo_read)
+// helpers) or an ecat_interface::SDOReadValue<T> (ecat_interface::EthercatDevice::sdo_read)
 // - logging and throwing a descriptive DuaDriveAccessError on failure instead of letting a bare
 // std::bad_optional_access propagate from .value().
 template <typename Wrapper>
@@ -72,7 +72,7 @@ static void throw_if_write_failed(bool success, message_logger::Logger& logger, 
   }
 }
 
-// Overload accepting a raw ethercat_interface::...WriteResult directly (its operator bool() is
+// Overload accepting a raw ecat_interface::...WriteResult directly (its operator bool() is
 // explicit, so it cannot bind to the bool overload above without this).
 template <typename Result>
 static void throw_if_write_failed(const Result& result, message_logger::Logger& logger, const std::string& field_name)
@@ -110,7 +110,7 @@ constexpr FilterOdLocation kJointAccelerationFilterLocation{
   .sid_low_pass_alpha = od::FilterJointAccelerationSidLowPassAlpha
 };
 
-static FilterParameters read_filter_parameters_impl(ethercat_interface::EthercatDevice& device,
+static FilterParameters read_filter_parameters_impl(ecat_interface::EthercatDevice& device,
                                                     message_logger::Logger& logger, const FilterOdLocation& loc)
 {
   const uint32_t raw_type =
@@ -134,7 +134,7 @@ static FilterParameters read_filter_parameters_impl(ethercat_interface::Ethercat
   throw DuaDriveConfigurationError("Invalid value for 'filter type': " + std::to_string(raw_type));
 }
 
-static void write_filter_parameters_impl(ethercat_interface::EthercatDevice& device, message_logger::Logger& logger,
+static void write_filter_parameters_impl(ecat_interface::EthercatDevice& device, message_logger::Logger& logger,
                                          const FilterOdLocation& loc, const FilterParameters& params)
 {
   bool success = true;

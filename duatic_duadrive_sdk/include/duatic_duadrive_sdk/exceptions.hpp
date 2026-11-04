@@ -28,17 +28,17 @@
 #include <optional>
 #include <string>
 
-#include <duatic_ethercat_interface/exceptions.hpp>
+#include <duatic_ecat_interface/exceptions.hpp>
 
 namespace duatic::duadrive_sdk
 {
 /**
  * @brief invalid configuration or parameter, e.g. an unsupported value passed to the SDK
  */
-class DuaDriveConfigurationError : public duatic::ethercat_interface::DeviceConfigurationError
+class DuaDriveConfigurationError : public duatic::ecat_interface::DeviceConfigurationError
 {
 public:
-  using ethercat_interface::DeviceConfigurationError::DeviceConfigurationError;
+  using ecat_interface::DeviceConfigurationError::DeviceConfigurationError;
 };
 
 /**

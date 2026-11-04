@@ -30,17 +30,17 @@
 #include <cstring>
 
 #include <duatic_message_logger/log.hpp>
-#include <duatic_ethercat_interface/ethercat_device.hpp>
+#include <duatic_ecat_interface/ethercat_device.hpp>
 
 /**
  * @brief contains compat functions where workarounds for the specific drives for some SDOs have been implemented
  */
 namespace duatic::duadrive_sdk::v1::sdo_compat
 {
-inline std::optional<std::string> sdo_read_custom_string(ethercat_interface::EthercatDevice& device,
-                                                         const ethercat_interface::SDOIndex index)
+inline std::optional<std::string> sdo_read_custom_string(ecat_interface::EthercatDevice& device,
+                                                         const ecat_interface::SDOIndex index)
 {
-  using namespace ethercat_interface;  // NOLINT(build/namespaces)
+  using namespace ecat_interface;  // NOLINT(build/namespaces)
 
   constexpr SDOSubIndex len_subindex = 0;
   constexpr SDOSubIndex data_subindex = 1;
@@ -71,10 +71,10 @@ inline std::optional<std::string> sdo_read_custom_string(ethercat_interface::Eth
   return result;
 }
 
-inline bool sdo_write_custom_string(ethercat_interface::EthercatDevice& device,
-                                    const ethercat_interface::SDOIndex index, const std::string& value)
+inline bool sdo_write_custom_string(ecat_interface::EthercatDevice& device, const ecat_interface::SDOIndex index,
+                                    const std::string& value)
 {
-  using namespace ethercat_interface;  // NOLINT(build/namespaces)
+  using namespace ecat_interface;  // NOLINT(build/namespaces)
 
   constexpr SDOSubIndex len_subindex = 0;
   constexpr SDOSubIndex data_subindex = 1;

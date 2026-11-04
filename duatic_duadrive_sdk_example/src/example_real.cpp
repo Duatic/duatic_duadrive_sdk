@@ -29,11 +29,11 @@
 #include <atomic>
 #include <cxxopts.hpp>
 
-#include <duatic_ethercat_interface/ethercat_bus.hpp>
+#include <duatic_ecat_interface/ethercat_bus.hpp>
 #include <duatic_duadrive_sdk/v1/duadrive.hpp>
 
-using namespace duatic::ethercat_interface;  // NOLINT(build/namespaces)
-using namespace duatic::duadrive_sdk::v1;    // NOLINT(build/namespaces)
+using namespace duatic::ecat_interface;    // NOLINT(build/namespaces)
+using namespace duatic::duadrive_sdk::v1;  // NOLINT(build/namespaces)
 
 std::atomic_bool abort_{ false };
 

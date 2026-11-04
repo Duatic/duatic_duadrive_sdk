@@ -19,7 +19,7 @@ All dependencies with their corresponding version are listed in the [repos.list]
 
 | Name | Description | License
 | ---  | --- | --- |
-| [duatic_ethercat_interface](https://github.com/Duatic/duatic_ethercat_interface) | Ethercat wrapper library around multiple vendor library - this will pull in the corresponding vendor library as dependency | BSD-3-Clause |
+| [duatic_ecat_interface](https://github.com/Duatic/duatic_ecat_interface) | Ethercat wrapper library around multiple vendor library - this will pull in the corresponding vendor library as dependency | BSD-3-Clause |
 | [duatic_message_logger](https://github.com/Duatic/duatic_message_logger) | Logging library which allows logging with and without ROS2 | BSD-3-Clause |
 
 # Usage

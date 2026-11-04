@@ -164,7 +164,7 @@ struct PidGains
  * values not present here (Disable, Freeze, TimingBenchmark, NA) have no gains and throw
  * DuaDriveAccessError if queried.
  */
-inline const std::unordered_map<ControlMode, ethercat_interface::SDOIndex> control_mode_to_index{
+inline const std::unordered_map<ControlMode, ecat_interface::SDOIndex> control_mode_to_index{
   { ControlMode::Current, od::GainsCurrentCtrlId },
   // ControlMode::MotorPosition is intentionally absent - not implemented on the motor side.
   { ControlMode::MotorVelocity, od::GainsMotorVelocityCtrlId },
