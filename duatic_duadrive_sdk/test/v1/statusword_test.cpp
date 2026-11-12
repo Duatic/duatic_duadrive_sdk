@@ -44,11 +44,27 @@ TEST(Statusword, DecodesFsmStateAndControlModeNibbles)
   EXPECT_EQ(status_word.get_control_mode(), ControlMode::JointPosition);
 }
 
-TEST(Statusword, UnknownNibblesDecodeToNa)
+TEST(Statusword, UnknownNibblesThrow)
 {
-  const auto status_word = make_status_word(15U | (15U << 4));
+  // 6 is no control mode the drive reports
+  const auto status_word = make_status_word(15U | (6U << 4));
   EXPECT_THROW(status_word.get_fsm_state(), std::invalid_argument);
   EXPECT_THROW(status_word.get_control_mode(), std::invalid_argument);
+}
+
+TEST(Statusword, DecodesTheControlModesReportedDuringCalibrations)
+{
+  // Calibrate (FSM state 4) with the drive's own control modes, as reported while a calibration runs
+  const auto stepper = make_status_word(4U | (14U << 4));
+  const auto calibration = make_status_word(4U | (15U << 4));
+  EXPECT_EQ(stepper.get_control_mode(), ControlMode::Stepper);
+  EXPECT_EQ(calibration.get_control_mode(), ControlMode::Calibration);
+
+  // Logging a change into or out of a calibration mode does not throw
+  const auto disabled = make_status_word(4U | (2U << 4));
+  EXPECT_NO_THROW((void)to_string(StatusEvent(disabled, calibration)));
+  EXPECT_NO_THROW((void)to_string(StatusEvent(stepper, disabled)));
+  EXPECT_NE(to_string(calibration).find("control_mode=Calibration"), std::string::npos);
 }
 
 TEST(Statusword, FlagsAreDecodedFromTheirBitPositions)
