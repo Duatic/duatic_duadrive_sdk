@@ -24,19 +24,52 @@
 
 #pragma once
 
+#include <iomanip>
 #include <optional>
+#include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <cstring>
 
 #include <duatic_message_logger/log.hpp>
 #include <duatic_ecat_interface/ethercat_device.hpp>
 
+#include "duatic_duadrive_sdk/exceptions.hpp"
+
 /**
  * @brief contains compat functions where workarounds for the specific drives for some SDOs have been implemented
  */
 namespace duatic::duadrive_sdk::v1::sdo_compat
 {
+/**
+ * @brief Decodes the raw bytes of a custom string object.
+ *
+ * The string ends at the first NUL or 0xFF byte, so an unset object decodes to an empty string.
+ *
+ * @param raw Raw bytes of the object, in subindex order.
+ * @return Decoded string, or std::nullopt if it contains a character that is not printable ASCII (0x20..0x7E).
+ */
+inline std::optional<std::string> decode_custom_string(std::string_view raw)
+{
+  const auto end = raw.find_first_of(std::string_view("\0\xFF", 2));
+  const auto text = raw.substr(0, end);
+  for (const char c : text) {
+    const auto byte = static_cast<unsigned char>(c);
+    if (byte < 0x20 || byte > 0x7E) {
+      return std::nullopt;
+    }
+  }
+  return std::string(text);
+}
+
+/**
+ * @brief Reads a custom string object, which packs 4 characters into each uint32 subindex.
+ * @param device Device to read from.
+ * @param index Index of the object.
+ * @return String as decoded by decode_custom_string(), or std::nullopt if an SDO transfer failed.
+ * @throws DuaDriveAccessError If the object contains a character that is not printable ASCII.
+ */
 inline std::optional<std::string> sdo_read_custom_string(ecat_interface::EthercatDevice& device,
                                                          const ecat_interface::SDOIndex index)
 {
@@ -64,11 +97,18 @@ inline std::optional<std::string> sdo_read_custom_string(ecat_interface::Etherca
     result.append(bytes, sizeof(bytes));
   }
 
-  // The string ends at the first NUL
-  if (const auto nul = result.find('\0'); nul != std::string::npos) {
-    result.resize(nul);
+  auto decoded = decode_custom_string(result);
+  if (!decoded) {
+    std::ostringstream message;
+    message << "String in SDO 0x" << std::hex << std::setfill('0') << std::setw(4) << index << " of drive '"
+            << device.get_device_name() << "' contains non-printable characters:";
+    for (const char c : result) {
+      message << ' ' << std::setw(2) << static_cast<unsigned int>(static_cast<unsigned char>(c));
+    }
+    logging::error() << message.str();
+    throw DuaDriveAccessError(message.str());
   }
-  return result;
+  return decoded;
 }
 
 inline bool sdo_write_custom_string(ecat_interface::EthercatDevice& device, const ecat_interface::SDOIndex index,

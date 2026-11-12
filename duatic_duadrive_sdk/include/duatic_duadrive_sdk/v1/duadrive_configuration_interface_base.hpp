@@ -60,6 +60,8 @@ public:
   virtual std::string read_drive_type() = 0;
   /**
    * @brief read the unique serial number of the drive
+   * @return the serial number, or an empty string if it was never programmed
+   * @throws DuaDriveAccessError if the stored serial number contains non-printable characters
    */
   virtual std::string read_drive_serial_number() = 0;
   /**
@@ -69,6 +71,8 @@ public:
 
   /**
    * @brief read the user configurable drive name
+   * @return the drive name, or an empty string if it was never set
+   * @throws DuaDriveAccessError if the stored drive name contains non-printable characters
    */
   virtual std::string read_drive_name() = 0;
   /**
