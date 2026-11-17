@@ -35,8 +35,7 @@ namespace duatic::duadrive_sdk::v1
 void DuaDriveReal::on_startup()
 {
   // Now we have the information ready about bus id + device name and we can properly setup a named logger
-  logger_ = message_logger::get_logger_with_default_sink("DuaDrive_" +
-                                                         std::to_string(ethercat_device_->get_device_info().id));
+  logger_ = message_logger::get_logger("DuaDrive_" + std::to_string(ethercat_device_->get_device_info().id));
 
   configure_pdo(rx_pdo_type_, tx_pdo_type_);
 }
