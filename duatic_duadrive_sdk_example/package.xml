@@ -13,7 +13,9 @@
   <test_depend>ament_lint_common</test_depend>
 
   <depend>duatic_duadrive_sdk</depend>
+  <build_depend>libcxxopts-dev</build_depend>
   <export>
     <build_type>ament_cmake</build_type>
+    <duatic_archive_root>public</duatic_archive_root>
   </export>
 </package>
