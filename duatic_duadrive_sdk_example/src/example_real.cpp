@@ -109,7 +109,7 @@ int main(int argc, char** argv)
     drive.configuration_interface().write_target_brake_state(BrakeState::Excited);
     std::this_thread::sleep_for(std::chrono::seconds(2));
     drive.configuration_interface().write_target_brake_state(BrakeState::Holding);
-    logging::info() << "Released brake on drive" << std::endl;
+    logging::info() << "Released brake on drive";
   }
 
   std::cout << "Performing bus startup and activation" << std::endl;
@@ -131,15 +131,15 @@ int main(int argc, char** argv)
 
   auto statusword = drive.get_latest_reading().status_word;
   if (statusword.has_warnings() || statusword.has_errors() || statusword.has_fatals()) {
-    logging::warning() << "Drive reports issue" << std::endl;
-    logging::warning() << statusword << std::endl;
+    logging::warning() << "Drive reports issue";
+    logging::warning() << statusword;
   }
 
   if (drive.get_current_fsm_state() == FSMState::Error) {
-    logging::warning() << "Drive is in Error State - trying to clear errors" << std::endl;
+    logging::warning() << "Drive is in Error State - trying to clear errors";
     drive.set_fsm_goal_state(FSMState::Standby);
     if (!drive.wait_until_goal_state_reached(std::chrono::milliseconds(100))) {
-      logging::error() << "Could not clear errors - drive is in state: " << drive.get_current_fsm_state() << std::endl;
+      logging::error() << "Could not clear errors - drive is in state: " << drive.get_current_fsm_state();
       return -1;
     }
     if (abort_) {

@@ -40,7 +40,7 @@ Statusword with_fsm_state(const Statusword& status_word, const FSMState state, c
 }  // namespace
 
 DuaDriveMock::DuaDriveMock(const FSMState initial_fsm_state)
-  : logger_(message_logger::get_logger_with_default_sink("DuaDriveMock"))
+  : logger_(message_logger::get_logger("DuaDriveMock"))
   , state_(Clock::now(), with_fsm_state(Statusword(0, Clock::now()), initial_fsm_state, Clock::now()))
 {
 }

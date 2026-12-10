@@ -75,7 +75,7 @@ public:
                                                                           "null"))
     , rx_pdo_type_(rx_pdo_type)
     , tx_pdo_type_(tx_pdo_type)
-    , logger_(message_logger::get_logger_with_default_sink("DuaDrive"))
+    , logger_(message_logger::get_logger("DuaDrive"))
     , configuration_interface_(logger_, ethercat_device_)
   {
     if (tx_pdo_type_ == TxPdoType::D) {

@@ -538,6 +538,9 @@ decltype(auto) visit_command(const Command& cmd, F&& f)
       return std::forward<F>(f)(detail::as_command(cmd, JointPositionVelocityTorquePidGainsCommand{}));
     case ControlMode::TimingBenchmark:
       return std::forward<F>(f)(detail::as_command(cmd, TimingBenchmarkCommand{ 0.0 }));
+    // Only reported by the drive, there is no command for them
+    case ControlMode::Stepper:
+    case ControlMode::Calibration:
     case ControlMode::NA:
       break;
   }

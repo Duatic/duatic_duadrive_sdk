@@ -50,6 +50,10 @@ enum class ControlMode : uint8_t
   MotorPosition = 4,
   MotorVelocity = 5,
   TimingBenchmark = 17,
+  /// Reported by the drive while it runs a calibration; cannot be commanded
+  Stepper = 14,
+  /// Reported by the drive while it runs a calibration; cannot be commanded
+  Calibration = 15,
   NA = 0
 };
 
@@ -82,6 +86,10 @@ inline std::string to_string(const ControlMode& mode)
       return "MotorVelocity";
     case ControlMode::TimingBenchmark:
       return "TimingBenchmark";
+    case ControlMode::Stepper:
+      return "Stepper";
+    case ControlMode::Calibration:
+      return "Calibration";
     case ControlMode::NA:
       return "NA";
     default:
@@ -129,6 +137,10 @@ inline ControlMode control_mode_from_string(const std::string& name)
     return ControlMode::MotorVelocity;
   } else if (name == "TimingBenchmark") {
     return ControlMode::TimingBenchmark;
+  } else if (name == "Stepper") {
+    return ControlMode::Stepper;
+  } else if (name == "Calibration") {
+    return ControlMode::Calibration;
   } else if (name == "NA") {
     return ControlMode::NA;
   }
@@ -168,6 +180,10 @@ inline constexpr ControlMode to_control_mode(uint8_t value)
       return ControlMode::JointPositionVelocityTorque;
     case 13:
       return ControlMode::JointPositionVelocityTorquePidGains;
+    case 14:
+      return ControlMode::Stepper;
+    case 15:
+      return ControlMode::Calibration;
     case 16:
       return ControlMode::JointPositionTorque;
     case 17:
