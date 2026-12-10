@@ -59,4 +59,13 @@ public:
   using std::runtime_error::runtime_error;
 };
 
+/**
+ * @brief the drive's firmware does not have the accessed object, e.g. one added in a newer firmware version
+ */
+class DuaDriveObjectNotFoundError : public DuaDriveAccessError
+{
+public:
+  using DuaDriveAccessError::DuaDriveAccessError;
+};
+
 }  // namespace duatic::duadrive_sdk
