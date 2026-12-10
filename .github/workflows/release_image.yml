@@ -21,6 +21,4 @@ jobs:
     with:
       ros_distro: ${{ inputs.ros_distro }}
       version: ${{ inputs.version }}
-      runner: self-hosted
-      runner_arm64: self-hosted-arm64
     secrets: inherit
