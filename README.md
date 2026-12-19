@@ -51,3 +51,7 @@ Other implementations (e.g. a simulation) derive from `DuaDriveBase` as well and
 # Contributing
 
 Please see the [Contributing guide](./CONTRIBUTING.md)
+
+---
+
+EtherCAT® is a registered trademark and patented technology, licensed by Beckhoff Automation GmbH, Germany.
