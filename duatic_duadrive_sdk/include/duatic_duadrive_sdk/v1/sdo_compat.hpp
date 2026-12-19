@@ -29,6 +29,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 #include <cstring>
 
@@ -67,11 +68,12 @@ inline std::optional<std::string> decode_custom_string(std::string_view raw)
  * @brief Reads a custom string object, which packs 4 characters into each uint32 subindex.
  * @param device Device to read from.
  * @param index Index of the object.
- * @return String as decoded by decode_custom_string(), or std::nullopt if an SDO transfer failed.
+ * @return String as decoded by decode_custom_string(), or no value together with the diagnostics of the failed SDO
+ * transfer.
  * @throws DuaDriveAccessError If the object contains a character that is not printable ASCII.
  */
-inline std::optional<std::string> sdo_read_custom_string(ecat_interface::EthercatDevice& device,
-                                                         const ecat_interface::SDOIndex index)
+inline ecat_interface::SDOReadValue<std::string> sdo_read_custom_string(ecat_interface::EthercatDevice& device,
+                                                                        const ecat_interface::SDOIndex index)
 {
   using namespace ecat_interface;  // NOLINT(build/namespaces)
 
@@ -80,7 +82,7 @@ inline std::optional<std::string> sdo_read_custom_string(ecat_interface::Etherca
 
   const auto n_subindex = device.sdo_read<uint8_t>(index, len_subindex);
   if (!n_subindex) {
-    return std::nullopt;
+    return SDOReadValue<std::string>(n_subindex.diagnostics());
   }
 
   std::string result;
@@ -89,7 +91,7 @@ inline std::optional<std::string> sdo_read_custom_string(ecat_interface::Etherca
   for (uint8_t i = 0; i < *n_subindex; ++i) {
     const auto chunk = device.sdo_read<uint32_t>(index, static_cast<SDOSubIndex>(data_subindex + i));
     if (!chunk) {
-      return std::nullopt;
+      return SDOReadValue<std::string>(chunk.diagnostics());
     }
     // Each subindex packs 4 chars; memcpy avoids alignment and aliasing issues
     char bytes[sizeof(uint32_t)];
@@ -108,11 +110,20 @@ inline std::optional<std::string> sdo_read_custom_string(ecat_interface::Etherca
     logging::error() << message.str();
     throw DuaDriveAccessError(message.str());
   }
-  return decoded;
+  return SDOReadValue<std::string>(n_subindex.diagnostics(), std::move(*decoded));
 }
 
-inline bool sdo_write_custom_string(ecat_interface::EthercatDevice& device, const ecat_interface::SDOIndex index,
-                                    const std::string& value)
+/**
+ * @brief Writes a custom string object, which packs 4 characters into each uint32 subindex.
+ * @param device Device to write to.
+ * @param index Index of the object.
+ * @param value String to write; the rest of the object is zero-padded.
+ * @return Result of the failed SDO transfer, or of the last one if all succeeded. Unsuccessful without diagnostics if
+ * the string does not fit into the object.
+ */
+inline ecat_interface::SDOWriteResult sdo_write_custom_string(ecat_interface::EthercatDevice& device,
+                                                              const ecat_interface::SDOIndex index,
+                                                              const std::string& value)
 {
   using namespace ecat_interface;  // NOLINT(build/namespaces)
 
@@ -122,7 +133,10 @@ inline bool sdo_write_custom_string(ecat_interface::EthercatDevice& device, cons
   // Read number of subindices.
   const auto n_subindex = device.sdo_read<uint8_t>(index, len_subindex);
   if (!n_subindex) {
-    return false;
+    const auto& read = n_subindex.diagnostics();
+    return SDOWriteResult{ .success = false,
+                           .working_counter = read.working_counter,
+                           .mailbox_diagnostics = read.mailbox_diagnostics };
   }
 
   // Check if the string fits.
@@ -130,7 +144,7 @@ inline bool sdo_write_custom_string(ecat_interface::EthercatDevice& device, cons
   if (value.size() > n_chars) {
     logging::error() << "(Drive '" << device.get_device_name() << "') String is too big (" << value.size() << " > "
                      << n_chars << "), cannot be written.";
-    return false;
+    return SDOWriteResult{};
   }
 
   // Zero-padded char buffer of the full object size.
@@ -138,14 +152,16 @@ inline bool sdo_write_custom_string(ecat_interface::EthercatDevice& device, cons
   std::memcpy(array_char.data(), value.data(), value.size());  // rest stays '\0'
 
   // Write each 4-char group as a uint32 subindex; memcpy avoids alignment and aliasing issues
+  SDOWriteResult result{ .success = true };
   for (uint8_t i = 0; i < *n_subindex; ++i) {
     uint32_t chunk;
     std::memcpy(&chunk, array_char.data() + i * sizeof(uint32_t), sizeof(uint32_t));
-    if (!device.sdo_write<uint32_t>(chunk, index, static_cast<SDOSubIndex>(data_subindex + i))) {
-      return false;
+    result = device.sdo_write<uint32_t>(chunk, index, static_cast<SDOSubIndex>(data_subindex + i));
+    if (!result) {
+      return result;
     }
   }
 
-  return true;
+  return result;
 }
 }  // namespace duatic::duadrive_sdk::v1::sdo_compat

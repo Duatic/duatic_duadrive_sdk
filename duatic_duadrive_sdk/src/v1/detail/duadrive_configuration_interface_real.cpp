@@ -23,10 +23,13 @@
  */
 
 #include <bit>
+#include <initializer_list>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
+#include <utility>
 #include <variant>
 
 #include "duatic_duadrive_sdk/v1/detail/duadrive_configuration_interface_real.hpp"
@@ -37,16 +40,33 @@
 namespace duatic::duadrive_sdk::v1
 {
 
-// Unwraps the result of an SDO read - either a std::optional<T> (sdo_compat's custom-string
-// helpers) or an ecat_interface::SDOReadValue<T> (ecat_interface::EthercatDevice::sdo_read)
-// - logging and throwing a descriptive DuaDriveAccessError on failure instead of letting a bare
+// Logs and throws the error for a failed SDO access of a configuration entry - a
+// DuaDriveObjectNotFoundError (logged as a warning) if the drive does not have the object, a
+// DuaDriveAccessError (logged as an error) otherwise.
+[[noreturn]] static void throw_sdo_access_error(message_logger::Logger& logger, std::string_view access,
+                                                const std::string& field_name,
+                                                const std::optional<ecat_interface::MailboxEvent>& diagnostics)
+{
+  const std::string reason = diagnostics ? " (" + diagnostics->description + ")" : "";
+  if (diagnostics && diagnostics->is_missing_object()) {
+    logging::warning(logger) << "'" << field_name << "' is not supported by the drive's firmware" << reason;
+    throw DuaDriveObjectNotFoundError("Cannot " + std::string(access) + " '" + field_name +
+                                      "' - not supported by the drive's firmware" + reason);
+  }
+  logging::error(logger) << "Failed to " << access << " '" << field_name << "' via SDO" << reason;
+  throw DuaDriveAccessError("Cannot " + std::string(access) + " '" + field_name + "' - sdo " + std::string(access) +
+                            " failed" + reason);
+}
+
+// Unwraps the result of an SDO read (ecat_interface::EthercatDevice::sdo_read or sdo_compat's
+// custom-string helper), logging and throwing a descriptive DuaDriveAccessError on failure - a
+// DuaDriveObjectNotFoundError if the drive does not have the object - instead of letting a bare
 // std::bad_optional_access propagate from .value().
 template <typename Wrapper>
 static auto unwrap_or_throw(Wrapper wrapper, message_logger::Logger& logger, const std::string& field_name)
 {
   if (!wrapper.has_value()) {
-    logging::error(logger) << "Failed to read '" << field_name << "' via SDO";
-    throw DuaDriveAccessError("Cannot read '" + field_name + "' - sdo read failed");
+    throw_sdo_access_error(logger, "read", field_name, wrapper.diagnostics().mailbox_diagnostics);
   }
   return std::move(wrapper).value();
 }
@@ -63,21 +83,23 @@ static Version parse_version_or_throw(const std::string& str, message_logger::Lo
   }
 }
 
-// Logs and throws a descriptive DuaDriveAccessError if an SDO write did not succeed.
-static void throw_if_write_failed(bool success, message_logger::Logger& logger, const std::string& field_name)
+// Logs and throws a descriptive DuaDriveAccessError if an SDO write did not succeed - a
+// DuaDriveObjectNotFoundError if the drive does not have the object.
+static void throw_if_write_failed(const ecat_interface::SDOWriteResult& result, message_logger::Logger& logger,
+                                  const std::string& field_name)
 {
-  if (!success) {
-    logging::error(logger) << "Failed to write '" << field_name << "' via SDO";
-    throw DuaDriveAccessError("Cannot write '" + field_name + "' - sdo write failed");
+  if (!result.success) {
+    throw_sdo_access_error(logger, "write", field_name, result.mailbox_diagnostics);
   }
 }
 
-// Overload accepting a raw ecat_interface::...WriteResult directly (its operator bool() is
-// explicit, so it cannot bind to the bool overload above without this).
-template <typename Result>
-static void throw_if_write_failed(const Result& result, message_logger::Logger& logger, const std::string& field_name)
+// Throws for the first failed write of a multi-entry write, after all entries were attempted
+static void throw_if_any_write_failed(std::initializer_list<ecat_interface::SDOWriteResult> results,
+                                      message_logger::Logger& logger, const std::string& field_name)
 {
-  throw_if_write_failed(result.success, logger, field_name);
+  for (const auto& result : results) {
+    throw_if_write_failed(result, logger, field_name);
+  }
 }
 
 // Where a Kalman-capable filter signal's OD entries live (DirectDriveEncoders doesn't share this
@@ -137,25 +159,27 @@ static FilterParameters read_filter_parameters_impl(ecat_interface::EthercatDevi
 static void write_filter_parameters_impl(ecat_interface::EthercatDevice& device, message_logger::Logger& logger,
                                          const FilterOdLocation& loc, const FilterParameters& params)
 {
-  bool success = true;
   std::visit(
       [&](const auto& p) {
         using T = std::decay_t<decltype(p)>;
         if constexpr (std::is_same_v<T, DisableFilterParameters>) {
-          success &= device.sdo_write<uint32_t>(od::FilterTypeDisabled, loc.id, loc.sid_filter_type).success;
+          throw_if_write_failed(device.sdo_write<uint32_t>(od::FilterTypeDisabled, loc.id, loc.sid_filter_type), logger,
+                                "filter parameters");
         } else if constexpr (std::is_same_v<T, KalmanFilterParameters>) {
-          success &= device.sdo_write<uint32_t>(od::FilterTypeKalman, loc.id, loc.sid_filter_type).success;
-          success &=
-              device.sdo_write<float>(static_cast<float>(p.noise_variance), loc.id, loc.sid_kf_noise_variance).success;
-          success &= device.sdo_write<float>(static_cast<float>(p.lambda_squared), loc.id, loc.sid_kf_lambda2).success;
-          success &= device.sdo_write<float>(static_cast<float>(p.gamma), loc.id, loc.sid_kf_gamma).success;
+          throw_if_any_write_failed(
+              { device.sdo_write<uint32_t>(od::FilterTypeKalman, loc.id, loc.sid_filter_type),
+                device.sdo_write<float>(static_cast<float>(p.noise_variance), loc.id, loc.sid_kf_noise_variance),
+                device.sdo_write<float>(static_cast<float>(p.lambda_squared), loc.id, loc.sid_kf_lambda2),
+                device.sdo_write<float>(static_cast<float>(p.gamma), loc.id, loc.sid_kf_gamma) },
+              logger, "filter parameters");
         } else if constexpr (std::is_same_v<T, LowPassFilterParameters>) {
-          success &= device.sdo_write<uint32_t>(od::FilterTypeFirstOrderLowPass, loc.id, loc.sid_filter_type).success;
-          success &= device.sdo_write<float>(static_cast<float>(p.alpha), loc.id, loc.sid_low_pass_alpha).success;
+          throw_if_any_write_failed(
+              { device.sdo_write<uint32_t>(od::FilterTypeFirstOrderLowPass, loc.id, loc.sid_filter_type),
+                device.sdo_write<float>(static_cast<float>(p.alpha), loc.id, loc.sid_low_pass_alpha) },
+              logger, "filter parameters");
         }
       },
       params);
-  throw_if_write_failed(success, logger, "filter parameters");
 }
 
 // model identification of the drive
@@ -458,20 +482,14 @@ void DuaDriveConfigurationInterfaceReal::write_control_gains(const ControlMode& 
 
   const auto index = control_mode_to_index.at(mode);
 
-  bool success = true;
-  success &= ethercat_device_
-                 ->sdo_write<float>(static_cast<float>(gains.p * pdo_conversion_factors::gain_scaling), index,
-                                    od::GainsCommonSidP)
-                 .success;
-  success &= ethercat_device_
-                 ->sdo_write<float>(static_cast<float>(gains.i * pdo_conversion_factors::gain_scaling), index,
-                                    od::GainsCommonSidI)
-                 .success;
-  success &= ethercat_device_
-                 ->sdo_write<float>(static_cast<float>(gains.d * pdo_conversion_factors::gain_scaling), index,
-                                    od::GainsCommonSidD)
-                 .success;
-  throw_if_write_failed(success, logger_, "control gains");
+  throw_if_any_write_failed(
+      { ethercat_device_->sdo_write<float>(static_cast<float>(gains.p * pdo_conversion_factors::gain_scaling), index,
+                                           od::GainsCommonSidP),
+        ethercat_device_->sdo_write<float>(static_cast<float>(gains.i * pdo_conversion_factors::gain_scaling), index,
+                                           od::GainsCommonSidI),
+        ethercat_device_->sdo_write<float>(static_cast<float>(gains.d * pdo_conversion_factors::gain_scaling), index,
+                                           od::GainsCommonSidD) },
+      logger_, "control gains");
 }
 
 // write the currently active configuration to flash
@@ -632,44 +650,34 @@ MotorJointFilterParameters DuaDriveConfigurationInterfaceReal::read_motor_joint_
 
 void DuaDriveConfigurationInterfaceReal::write_motor_joint_filter_parameters(const MotorJointFilterParameters& params)
 {
-  bool success = true;
   std::visit(
       [&](const auto& p) {
         using T = std::decay_t<decltype(p)>;
         if constexpr (std::is_same_v<T, DisableFilterParameters>) {
-          success &= ethercat_device_
-                         ->sdo_write<uint32_t>(od::FilterTypeDisabled, od::FilterDirectDriveEncodersId,
-                                               od::FilterDirectDriveEncodersSidFilterType)
-                         .success;
+          throw_if_write_failed(ethercat_device_->sdo_write<uint32_t>(od::FilterTypeDisabled,
+                                                                      od::FilterDirectDriveEncodersId,
+                                                                      od::FilterDirectDriveEncodersSidFilterType),
+                                logger_, "motor/joint filter parameters");
         } else if constexpr (std::is_same_v<T, EncoderAlphaFilterParameters>) {
-          success &= ethercat_device_
-                         ->sdo_write<uint32_t>(od::FilterTypeFirstOrderLowPass, od::FilterDirectDriveEncodersId,
-                                               od::FilterDirectDriveEncodersSidFilterType)
-                         .success;
-          success &= ethercat_device_
-                         ->sdo_write<float>(static_cast<float>(p.motor_encoder_position_alpha),
-                                            od::FilterDirectDriveEncodersId,
-                                            od::FilterDirectDriveEncodersSidMotorEncoderPositionAlpha)
-                         .success;
-          success &= ethercat_device_
-                         ->sdo_write<float>(static_cast<float>(p.joint_encoder_position_alpha),
-                                            od::FilterDirectDriveEncodersId,
-                                            od::FilterDirectDriveEncodersSidJointEncoderPositionAlpha)
-                         .success;
-          success &= ethercat_device_
-                         ->sdo_write<float>(static_cast<float>(p.joint_encoder_velocity_alpha),
-                                            od::FilterDirectDriveEncodersId,
-                                            od::FilterDirectDriveEncodersSidJointEncoderVelocityAlpha)
-                         .success;
-          success &= ethercat_device_
-                         ->sdo_write<float>(static_cast<float>(p.motor_encoder_velocity_alpha),
-                                            od::FilterDirectDriveEncodersId,
-                                            od::FilterDirectDriveEncodersSidMotorEncoderVelocityAlpha)
-                         .success;
+          throw_if_any_write_failed(
+              { ethercat_device_->sdo_write<uint32_t>(od::FilterTypeFirstOrderLowPass, od::FilterDirectDriveEncodersId,
+                                                      od::FilterDirectDriveEncodersSidFilterType),
+                ethercat_device_->sdo_write<float>(static_cast<float>(p.motor_encoder_position_alpha),
+                                                   od::FilterDirectDriveEncodersId,
+                                                   od::FilterDirectDriveEncodersSidMotorEncoderPositionAlpha),
+                ethercat_device_->sdo_write<float>(static_cast<float>(p.joint_encoder_position_alpha),
+                                                   od::FilterDirectDriveEncodersId,
+                                                   od::FilterDirectDriveEncodersSidJointEncoderPositionAlpha),
+                ethercat_device_->sdo_write<float>(static_cast<float>(p.joint_encoder_velocity_alpha),
+                                                   od::FilterDirectDriveEncodersId,
+                                                   od::FilterDirectDriveEncodersSidJointEncoderVelocityAlpha),
+                ethercat_device_->sdo_write<float>(static_cast<float>(p.motor_encoder_velocity_alpha),
+                                                   od::FilterDirectDriveEncodersId,
+                                                   od::FilterDirectDriveEncodersSidMotorEncoderVelocityAlpha) },
+              logger_, "motor/joint filter parameters");
         }
       },
       params);
-  throw_if_write_failed(success, logger_, "motor/joint filter parameters");
 }
 
 }  // namespace duatic::duadrive_sdk::v1
