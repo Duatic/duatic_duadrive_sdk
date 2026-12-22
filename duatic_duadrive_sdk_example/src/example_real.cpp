@@ -78,7 +78,7 @@ int main(int argc, char** argv)
   // Create instance of the ethercat bus and initialize it
   auto bus = std::make_shared<EthercatBus>(EthercatBus::Parameters{
       .interface = args["bus"].as<std::string>(),
-      .dc_cycle_time = std::chrono::nanoseconds(1000000),
+      .cycle_time = std::chrono::nanoseconds(1000000),
   });
   // In the initialize step all devices on the bus are detected and listed
   const auto devices_found = bus->initialize();
