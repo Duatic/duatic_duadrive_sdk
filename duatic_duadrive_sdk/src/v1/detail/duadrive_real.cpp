@@ -42,11 +42,16 @@ void DuaDriveReal::on_startup()
 
 void DuaDriveReal::on_pre_shutdown()
 {
-  // At shutdown enforce to drive to go into Standby state and engage the brakes
+  // At shutdown engage the brakes and enforce the drive to go into Standby state
   // NOTE: this hook is invoked from within EthercatBus::shutdown() which might be called from a destructor
   // (e.g. ~SingleBusExecutor) - therefore it must never throw, otherwise std::terminate is called and the bus
   // shutdown is aborted half way.
   logging::info(logger_) << "Shutting down drive";
+
+  // Without cyclic PDOs the error state behavior of the drive decides if its motor keeps holding the joint
+  if (!engage_brake_if_configured()) {
+    return;
+  }
 
   // The cyclic PDO exchange has already stopped when this hook runs, so the control word is sent via SDO
   try {
@@ -60,34 +65,40 @@ void DuaDriveReal::on_pre_shutdown()
     logging::error(logger_) << "Failed to request 'Standby' at shutdown: " << ex.what();
   }
 
-  engage_brake_if_configured();
   logging::info(logger_) << "Shutdown finished";
 }
 
-void DuaDriveReal::engage_brake_if_configured()
+bool DuaDriveReal::engage_brake_if_configured()
 {
-  if (shutdown_behavior_ == SDKShutdownBehavior::EngageBrakes) {
-    try {
-      logging::info(logger_) << "Engaging brake";
-      configuration_interface().write_target_brake_state(BrakeState::Engaged);
-    } catch (const std::exception& ex) {
-      logging::error(logger_) << "Failed to engage brake at shutdown: " << ex.what();
-    }
+  if (shutdown_behavior_ != SDKShutdownBehavior::EngageBrakes) {
+    return true;
+  }
+  try {
+    logging::info(logger_) << "Engaging brake";
+    configuration_interface().write_target_brake_state(BrakeState::Engaged);
+    return true;
+  } catch (const std::exception& ex) {
+    logging::error(logger_) << "Failed to engage brake at shutdown, leaving the motor on: " << ex.what();
+    return false;
   }
 }
 
 DuaDriveReal::~DuaDriveReal()
 {
-  // The bus keeps sending the last staged command after the hooks are reset, so request Standby while PDOs still run
+  // The bus keeps sending the last staged command after the hooks are reset, so replace it while PDOs still run
   if (pdo_configured_) {
-    logging::warning(logger_) << "Drive destroyed while the bus is active - requesting 'Standby'";
+    logging::warning(logger_) << "Drive destroyed while the bus is active";
     try {
-      set_fsm_goal_state(FSMState::Standby);
+      // Stop any motion first, the brake command can block for as long as an SDO timeout
+      stage_command(FreezeCommand());
       sync_write();
+      if (engage_brake_if_configured()) {
+        set_fsm_goal_state(FSMState::Standby);
+        sync_write();
+      }
     } catch (const std::exception& ex) {
-      logging::error(logger_) << "Failed to request 'Standby' on destruction: " << ex.what();
+      logging::error(logger_) << "Failed to send the last command on destruction: " << ex.what();
     }
-    engage_brake_if_configured();
   }
   ethercat_device_->reset_hooks();
 }

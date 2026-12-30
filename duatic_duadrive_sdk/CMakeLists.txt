@@ -96,6 +96,9 @@ if(BUILD_TESTING)
   ament_add_gtest(test_duadrive_mock test/v1/detail/duadrive_mock_test.cpp)
   target_link_libraries(test_duadrive_mock duatic_duadrive_sdk_v1)
 
+  ament_add_gtest(test_duadrive_real test/v1/detail/duadrive_real_test.cpp)
+  target_link_libraries(test_duadrive_real duatic_duadrive_sdk_v1)
+
   ament_add_gtest(test_duadrive_configuration_interface_mock
     test/v1/detail/duadrive_configuration_interface_mock_test.cpp)
   target_link_libraries(test_duadrive_configuration_interface_mock duatic_duadrive_sdk_v1)

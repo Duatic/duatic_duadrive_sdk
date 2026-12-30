@@ -136,8 +136,11 @@ public:
   virtual DuaDriveConfigurationInterfaceBase& configuration_interface() = 0;
   /**
    * @brief configure_sdk_shutdown_behavior - configure what the SDK does with the drive when the bus is shut down
-   * Independent of this setting the drive is requested to go into Standby. With SDKShutdownBehavior::EngageBrakes
-   * (default) the brake is additionally engaged via SDO.
+   * With SDKShutdownBehavior::EngageBrakes (default) the brake is engaged via SDO before the drive is requested to go
+   * into Standby, which switches the motor off. If the brake command fails, Standby is not requested. The drive then
+   * enters its error state once the bus stops, where ErrorStateBehavior::Freeze keeps holding the joint, provided its
+   * brake is in BrakeState::Holding, and ErrorStateBehavior::Disable releases it. With SDKShutdownBehavior::None only
+   * Standby is requested.
    * @param behavior - the desired shutdown behavior
    */
   virtual void configure_sdk_shutdown_behavior(const SDKShutdownBehavior behavior) = 0;
