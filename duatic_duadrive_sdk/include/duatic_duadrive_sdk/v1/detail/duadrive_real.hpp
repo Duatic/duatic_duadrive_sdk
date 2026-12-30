@@ -47,8 +47,8 @@ namespace duatic::duadrive_sdk::v1
  *  2. (optional) perform configuration via configuration_interface() - blocking SDO calls
  *  3. bus->startup(), bus->activate() and spin the bus (e.g. via a SingleBusExecutor)
  *  4. cyclically: sync_read() -> get_latest_reading() / stage_command() / set_fsm_goal_state() -> sync_write()
- *  5. stop the executor / shut down the bus - the drive is then requested to go into Standby and (depending on
- *     configure_sdk_shutdown_behavior()) the brake is engaged
+ *  5. stop the executor / shut down the bus - the brake is then engaged and the drive requested to go into Standby, see
+ *     configure_sdk_shutdown_behavior()
  *
  * @note all public functions are intended to be called from the same (application) thread. The bus lifecycle hooks
  * (startup / pdo configured / shutdown) are executed on the thread that calls bus->startup() / bus->shutdown() (e.g.
@@ -91,8 +91,9 @@ public:
   }
 
   /**
-   * @note destroy the drive after the bus has been shut down. If the bus is still active, Standby is requested and
-   * (depending on configure_sdk_shutdown_behavior()) the brake is engaged, but the bus keeps sending the last command
+   * @note destroy the drive after the bus has been shut down. If the bus is still active, the drive is taken out of
+   * operation as configured with configure_sdk_shutdown_behavior(). The bus keeps sending the last command, which is a
+   * FreezeCommand from then on.
    */
   ~DuaDriveReal() override;
 
@@ -205,7 +206,13 @@ private:
   void on_pre_shutdown();
   void on_post_shutdown();
   void on_pdo_configured();
-  void engage_brake_if_configured();
+  /**
+   * @brief engage the brake via SDO unless the shutdown behavior leaves it alone
+   * @return false if the brake command could not be written. The motor has to stay on then, as Standby switches it off
+   * without engaging the brake.
+   * @note this is a blocking function
+   */
+  bool engage_brake_if_configured();
 
   // Internal methods
   void configure_pdo(const RxPdoType rx_pdo_type, const TxPdoType tx_pdo_type);
